@@ -424,8 +424,8 @@ export function DiagnosticLabClient({
 
   return (
     <div
-      className="min-h-screen flex flex-col transition-colors duration-200 tb-grid-bg"
-      style={{ color: "var(--tb-text)" }}
+      className="min-h-screen flex flex-col transition-colors duration-200"
+      style={{ backgroundColor: "var(--tb-canvas)", color: "var(--tb-text)" }}
     >
       <Header
         domain={domain}

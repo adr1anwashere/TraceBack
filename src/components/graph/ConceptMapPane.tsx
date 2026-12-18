@@ -179,7 +179,7 @@ export function ConceptMapPane({
         >
           <Background
             variant={BackgroundVariant.Lines}
-            gap={32}
+            gap={48}
             lineWidth={1}
             color="var(--tb-grid-line)"
           />
