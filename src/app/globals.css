@@ -11,7 +11,7 @@ html[data-theme="light"] {
   --tb-surface: #FFFFFF;
   --tb-subtle: #EEEDE9;
   --tb-dot: #CFCFC8;
-  --tb-grid-line: rgba(138, 132, 120, 0.07);
+  --tb-grid-line: rgba(138, 132, 120, 0.09);
   --tb-border: #DFDFD9;
   --tb-border-strong: #BDBDB3;
   --tb-text: #111315;
@@ -42,7 +42,7 @@ html[data-theme="dark"] {
   --tb-surface: #15171A;
   --tb-subtle: #1E2126;
   --tb-dot: #303640;
-  --tb-grid-line: rgba(180, 190, 206, 0.032);
+  --tb-grid-line: rgba(180, 190, 206, 0.04);
   --tb-border: #2A2F37;
   --tb-border-strong: #434B57;
   --tb-text: #F2F3F5;
