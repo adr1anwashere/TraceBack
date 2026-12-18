@@ -132,7 +132,7 @@ export function TransferCheckCard({
 
       {transferPassed && (
         <section
-          className="p-4 sm:p-5 rounded-lg border-2 space-y-3.5"
+          className="tb-stage-enter tb-mastery-ripple p-4 sm:p-5 rounded-lg border-2 space-y-3.5"
           style={{
             backgroundColor: "var(--tb-mastered-bg)",
             borderColor: "var(--tb-mastered)",

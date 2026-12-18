@@ -97,7 +97,9 @@ export function InspectorDrawer({
           style={{ backgroundColor: modeBadge.bg, color: modeBadge.fg }}
         >
           <span
-            className="w-1.5 h-1.5 rounded-full"
+            className={`w-1.5 h-1.5 rounded-full ${
+              lastClassification?.mode === "live" ? "tb-pulse-dot" : ""
+            }`}
             style={{ backgroundColor: modeBadge.fg }}
           />
           <span>{modeBadge.label}</span>
@@ -156,7 +158,7 @@ export function InspectorDrawer({
                         ? "var(--tb-accent)"
                         : "var(--tb-text-sec)";
               return (
-                <div key={entry.id} className="flex items-start gap-2">
+                <div key={entry.id} className="tb-log-enter flex items-start gap-2">
                   <span className="shrink-0" style={{ color: "var(--tb-text-muted)" }}>
                     [{entry.timestamp}] [{entry.source}]
                   </span>

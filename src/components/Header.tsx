@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Moon, RotateCcw, Sun } from "lucide-react";
 import { TraceBackLogo } from "@/components/TraceBackLogo";
 import type { ThemeMode } from "@/lib/theme";
@@ -37,7 +38,11 @@ export function Header({
     >
       {/* Left: Collegiate T. Brand Mark + Domain Switcher */}
       <div className="flex flex-wrap items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2.5">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 group"
+          aria-label="TraceBack Home"
+        >
           <TraceBackLogo size={34} />
           <div className="flex items-baseline gap-1.5">
             <span
@@ -53,7 +58,7 @@ export function Header({
               / diagnostic engine
             </span>
           </div>
-        </div>
+        </Link>
 
         <div
           className="flex items-center rounded-md p-0.5 border text-xs"

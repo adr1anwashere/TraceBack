@@ -303,7 +303,8 @@ export function CallStackLab({
 
             {compareBuggyMyth ? (
               <div
-                className="p-3.5 rounded border space-y-2.5 text-xs tb-mono"
+                key={`buggy-${stepIdx}`}
+                className="tb-stage-enter p-3.5 rounded border space-y-2.5 text-xs tb-mono"
                 style={{
                   backgroundColor: "var(--tb-root-bg)",
                   borderColor: "var(--tb-root)",
@@ -347,7 +348,7 @@ export function CallStackLab({
                   return (
                     <div
                       key={frame.id}
-                      className="p-2.5 rounded border tb-mono text-xs flex flex-wrap items-center justify-between gap-2 transition-colors"
+                      className="tb-frame-push p-2.5 rounded border tb-mono text-xs flex flex-wrap items-center justify-between gap-2 transition-colors duration-200"
                       style={{
                         backgroundColor: "var(--tb-surface)",
                         borderColor,
@@ -434,7 +435,7 @@ export function CallStackLab({
             className="px-4 py-2 rounded text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer tb-btn-primary"
           >
             <span>I See Why — Test My Fix</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 tb-arrow-nudge" aria-hidden="true" />
           </button>
         </div>
       </div>

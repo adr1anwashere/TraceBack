@@ -202,7 +202,7 @@ export function StressTestCard({
               className="px-4 py-2 rounded text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer tb-btn-primary"
             >
               <span>Analyze Reasoning</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 tb-arrow-nudge" aria-hidden="true" />
             </button>
           </div>
         )}

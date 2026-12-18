@@ -1,41 +1,21 @@
 "use client";
 
-import React, { useMemo, useState, useSyncExternalStore } from "react";
-import { GuidedDemoStrip } from "@/components/GuidedDemoStrip";
-import { Header, type ActiveView } from "@/components/Header";
-import { EvalDashboard } from "@/components/evaluation/EvalDashboard";
-import { ConceptMapPane } from "@/components/graph/ConceptMapPane";
-import { RootTraceCard } from "@/components/workspace/RootTraceCard";
-import { StepperBar } from "@/components/workspace/StepperBar";
-import { StressTestCard } from "@/components/workspace/StressTestCard";
-import { TransferCheckCard } from "@/components/workspace/TransferCheckCard";
-import { CallStackLab } from "@/components/workspace/labs/CallStackLab";
-import { EnzymeKineticsLab } from "@/components/workspace/labs/EnzymeKineticsLab";
-import { getConceptNode, getMisconceptionById, getOntology } from "@/data/ontologies";
+import React, { useSyncExternalStore } from "react";
+import Link from "next/link";
 import {
-  applyClassificationEvidence,
-  applyProbeAnswer,
-  markRootCauseIsolated,
-  propagateMasteryRipple,
-} from "@/engine/beliefEngine";
-import { evaluateBisectionStep, type BisectionDecision } from "@/engine/probeSelector";
-import {
-  ClassifyResponseSchema,
-  type DemoPreset,
-  type DomainId,
-  type DomainSessionState,
-  type ProbeOption,
-  type SessionStage,
-} from "@/engine/types";
-import {
-  createInitialDomainSession,
-  createLogEntry,
-  getServerSessionsSnapshot,
-  getSessionsSnapshot,
-  saveAllSessions,
-  subscribeSessions,
-  type AllDomainSessions,
-} from "@/lib/storage";
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  FlaskConical,
+  GitBranch,
+  Layers,
+  Moon,
+  Sun,
+  Zap,
+} from "lucide-react";
+import { TraceBackLogo } from "@/components/TraceBackLogo";
+import { LiveTraceHeroWidget } from "@/components/landing/LiveTraceHeroWidget";
+import evalResults from "@/data/evalResults.json";
 import {
   applyTheme,
   getInitialTheme,
@@ -44,534 +24,484 @@ import {
   type ThemeMode,
 } from "@/lib/theme";
 
-export default function HomePage() {
+const WORKFLOW_STEPS = [
+  {
+    num: "01",
+    title: "Stress-test the right answer",
+    body: "Even when a student gets the final homework answer correct, TraceBack asks one crisp counterfactual twist that memorized steps cannot fake.",
+  },
+  {
+    num: "02",
+    title: "Bisect the prerequisite DAG",
+    body: "A constrained Gemini Flash classifier feeds a pure-TypeScript Bayesian engine that walks backward upstream to isolate the root misconception in ~2.6 probes.",
+  },
+  {
+    num: "03",
+    title: "Break the myth visually",
+    body: "Instead of a wall of tutoring text, TraceBack opens an interactive simulation that runs the student's own faulty rule until it visibly contradicts reality.",
+  },
+  {
+    num: "04",
+    title: "Verify transfer & ripple up",
+    body: "A novel transfer question confirms the repair generalized—turning the root prerequisite green and propagating mastery back to the surface topic.",
+  },
+];
+
+export default function LandingPage() {
   const theme = useSyncExternalStore(subscribeTheme, getInitialTheme, getServerTheme);
-  const [domain, setDomain] = useState<DomainId>("biology");
-  const [activeView, setActiveView] = useState<ActiveView>("lab");
-  const [mobilePane, setMobilePane] = useState<"workspace" | "map">("workspace");
-  const [showGuidedStrip, setShowGuidedStrip] = useState(true);
-
-  const sessions = useSyncExternalStore(
-    subscribeSessions,
-    getSessionsSnapshot,
-    getServerSessionsSnapshot
-  );
-  const [inspectedNodeByDomain, setInspectedNodeByDomain] = useState<Record<DomainId, string>>({
-    biology: "competitive_inhibition",
-    cs: "recursive_tracing",
-  });
-  const [isClassifying, setIsClassifying] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [lastProbeFeedback, setLastProbeFeedback] = useState<string | null>(null);
-
-  const ontology = getOntology(domain);
-  const session = sessions[domain];
-  const inspectedNodeId = inspectedNodeByDomain[domain] ?? ontology.targetNodeId;
-
-  const updateDomainSession = (
-    targetDomain: DomainId,
-    updater: (prev: DomainSessionState) => DomainSessionState
-  ) => {
-    const latest = getSessionsSnapshot();
-    const updated: AllDomainSessions = {
-      ...latest,
-      [targetDomain]: updater(latest[targetDomain]),
-    };
-    saveAllSessions(updated);
-  };
+  const { overall, byDomain, corpusSize } = evalResults;
 
   const handleToggleTheme = () => {
     const next: ThemeMode = theme === "light" ? "dark" : "light";
     applyTheme(next);
   };
 
-  const handleDomainChange = (nextDomain: DomainId) => {
-    setDomain(nextDomain);
-    setValidationError(null);
-    setLastProbeFeedback(null);
-  };
-
-  const handleResetSession = () => {
-    const fresh = createInitialDomainSession(domain);
-    updateDomainSession(domain, () => fresh);
-    setInspectedNodeByDomain((prev) => ({
-      ...prev,
-      [domain]: ontology.targetNodeId,
-    }));
-    setValidationError(null);
-    setLastProbeFeedback(null);
-  };
-
-  // Derive current bisection decision deterministically from session beliefs
-  const currentDecision: BisectionDecision = useMemo(() => {
-    if (session.rootCauseNodeId) {
-      return {
-        kind: "root_isolated",
-        rootNodeId: session.rootCauseNodeId,
-        misconceptionId: session.rootMisconceptionId,
-        tracePath: session.tracedPath,
-        hopsUpstream: Math.max(0, session.tracedPath.length - 1),
-        rationale: `Isolated upstream root misconception at "${
-          getConceptNode(domain, session.rootCauseNodeId)?.title ?? session.rootCauseNodeId
-        }" (${Math.max(0, session.tracedPath.length - 1)} hops upstream).`,
-      };
-    }
-
-    const matchedId = session.lastClassification?.result.matchedMisconceptionId ?? null;
-    const matchedEntry = matchedId ? getMisconceptionById(domain, matchedId)?.misconception : null;
-
-    return evaluateBisectionStep(
-      ontology,
-      session.beliefs,
-      session.activeNodeId,
-      matchedEntry?.impliedUpstreamNodeId ?? null
-    );
-  }, [domain, ontology, session]);
-
-  // Execute Stage 01 Reasoning Classification via POST /api/classify
-  const runReasoningClassification = async (targetDomain: DomainId, reasoningText: string) => {
-    const trimmed = reasoningText.trim();
-    if (trimmed.length < 3) {
-      setValidationError("Write at least a brief sentence so TraceBack can evaluate your reasoning.");
-      return;
-    }
-
-    const targetOntology = getOntology(targetDomain);
-    setValidationError(null);
-    setLastProbeFeedback(null);
-    setIsClassifying(true);
-
-    try {
-      const response = await fetch("/api/classify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          domainId: targetDomain,
-          nodeId: targetOntology.targetNodeId,
-          studentText: trimmed,
-        }),
-      });
-
-      if (!response.ok) {
-        setValidationError("Could not classify reasoning right now. Please try again.");
-        return;
-      }
-
-      const json: unknown = await response.json();
-      const parsed = ClassifyResponseSchema.safeParse(json);
-      if (!parsed.success) {
-        setValidationError("Unexpected classifier response format. Please retry.");
-        return;
-      }
-
-      const classifyData = parsed.data;
-      const freshSession = createInitialDomainSession(targetDomain);
-      const evidenceOutcome = applyClassificationEvidence(
-        freshSession.beliefs,
-        targetOntology,
-        targetOntology.targetNodeId,
-        classifyData.result
-      );
-
-      const bisection = evaluateBisectionStep(
-        targetOntology,
-        evidenceOutcome.beliefs,
-        targetOntology.targetNodeId,
-        evidenceOutcome.impliedUpstreamNodeId
-      );
-
-      let nextBeliefs = evidenceOutcome.beliefs;
-      let nextActiveNode = targetOntology.targetNodeId;
-      let nextTracedPath = [targetOntology.targetNodeId];
-      let nextRootNodeId: string | null = null;
-      let nextRootMisconceptionId: string | null = null;
-
-      const logs = [
-        ...freshSession.traceLog,
-        createLogEntry(
-          "AI",
-          `Classified via ${
-            classifyData.mode === "live" ? classifyData.model : "Deterministic Fallback"
-          } (${classifyData.latencyMs}ms) · confidence ${Math.round(
-            classifyData.result.confidence * 100
-          )}%`,
-          classifyData.result.isMasteredReasoning ? "mastered" : "probing"
-        ),
-      ];
-
-      if (bisection.kind === "next_probe") {
-        nextActiveNode = bisection.targetNodeId;
-        nextTracedPath = bisection.tracePath;
-        logs.push(createLogEntry("ENG", bisection.rationale, "accent"));
-      } else if (bisection.kind === "root_isolated") {
-        nextActiveNode = bisection.rootNodeId;
-        nextRootNodeId = bisection.rootNodeId;
-        nextRootMisconceptionId = bisection.misconceptionId;
-        nextTracedPath = bisection.tracePath;
-        nextBeliefs = markRootCauseIsolated(
-          nextBeliefs,
-          targetOntology,
-          bisection.rootNodeId,
-          bisection.misconceptionId
-        );
-        logs.push(createLogEntry("ENG", bisection.rationale, "root"));
-      } else {
-        logs.push(createLogEntry("ENG", bisection.summary, "mastered"));
-      }
-
-      updateDomainSession(targetDomain, () => ({
-        ...freshSession,
-        stage: "TRACING",
-        studentReasoning: trimmed,
-        activeNodeId: nextActiveNode,
-        rootCauseNodeId: nextRootNodeId,
-        rootMisconceptionId: nextRootMisconceptionId,
-        tracedPath: nextTracedPath,
-        beliefs: nextBeliefs,
-        lastClassification: classifyData,
-        traceLog: logs,
-      }));
-
-      setInspectedNodeByDomain((prev) => ({
-        ...prev,
-        [targetDomain]: nextActiveNode,
-      }));
-    } catch {
-      setValidationError("Network error while reaching /api/classify. Please try again.");
-    } finally {
-      setIsClassifying(false);
-    }
-  };
-
-  // Stage 02: Handle upstream probe option click
-  const handleSelectProbeOption = (nodeId: string, option: ProbeOption) => {
-    const outcome = applyProbeAnswer(session.beliefs, ontology, nodeId, option);
-    const bisection = evaluateBisectionStep(
-      ontology,
-      outcome.beliefs,
-      nodeId,
-      outcome.impliedUpstreamNodeId
-    );
-
-    let nextBeliefs = outcome.beliefs;
-    let nextActiveNode = nodeId;
-    let nextTracedPath = session.tracedPath;
-    let nextRootNodeId = session.rootCauseNodeId;
-    let nextRootMisconceptionId = session.rootMisconceptionId;
-
-    const newLogs = [
-      ...session.traceLog,
-      createLogEntry(
-        "USER",
-        `Probed ${getConceptNode(domain, nodeId)?.title ?? nodeId} → ${
-          option.indicatesMastery ? "verified" : "misconception detected"
-        }`,
-        option.indicatesMastery ? "mastered" : "probing"
-      ),
-    ];
-
-    if (bisection.kind === "next_probe") {
-      nextActiveNode = bisection.targetNodeId;
-      nextTracedPath = bisection.tracePath;
-      newLogs.push(createLogEntry("ENG", bisection.rationale, "accent"));
-    } else if (bisection.kind === "root_isolated") {
-      nextActiveNode = bisection.rootNodeId;
-      nextRootNodeId = bisection.rootNodeId;
-      nextRootMisconceptionId = bisection.misconceptionId;
-      nextTracedPath = bisection.tracePath;
-      nextBeliefs = markRootCauseIsolated(
-        nextBeliefs,
-        ontology,
-        bisection.rootNodeId,
-        bisection.misconceptionId
-      );
-      newLogs.push(createLogEntry("ENG", bisection.rationale, "root"));
-    } else {
-      newLogs.push(createLogEntry("ENG", bisection.summary, "mastered"));
-    }
-
-    setLastProbeFeedback(option.feedback);
-    updateDomainSession(domain, (prev) => ({
-      ...prev,
-      activeNodeId: nextActiveNode,
-      rootCauseNodeId: nextRootNodeId,
-      rootMisconceptionId: nextRootMisconceptionId,
-      tracedPath: nextTracedPath,
-      beliefs: nextBeliefs,
-      traceLog: newLogs,
-    }));
-
-    setInspectedNodeByDomain((prev) => ({
-      ...prev,
-      [domain]: nextActiveNode,
-    }));
-  };
-
-  // Guided 1-click judge demo preset handler
-  const handleSelectPreset = async (preset: DemoPreset) => {
-    setActiveView("lab");
-    setDomain(preset.domainId);
-    setMobilePane("workspace");
-    updateDomainSession(preset.domainId, (prev) => ({
-      ...prev,
-      studentReasoning: preset.studentReasoningText,
-    }));
-    await runReasoningClassification(preset.domainId, preset.studentReasoningText);
-  };
-
-  const handleOpenRepairLab = () => {
-    updateDomainSession(domain, (prev) => ({
-      ...prev,
-      stage: "REPAIR_LAB",
-      traceLog: [
-        ...prev.traceLog,
-        createLogEntry(
-          "LAB",
-          `Opened Visual Repair Lab for ${
-            getConceptNode(domain, prev.rootCauseNodeId ?? prev.activeNodeId)?.title ??
-            prev.activeNodeId
-          }`,
-          "accent"
-        ),
-      ],
-    }));
-  };
-
-  const handleMarkLabInteracted = () => {
-    if (session.labInteracted) return;
-    updateDomainSession(domain, (prev) => ({
-      ...prev,
-      labInteracted: true,
-      traceLog: [
-        ...prev.traceLog,
-        createLogEntry("LAB", "Cognitive conflict counterexample observed", "probing"),
-      ],
-    }));
-  };
-
-  const handleProceedToTransfer = () => {
-    updateDomainSession(domain, (prev) => ({
-      ...prev,
-      labInteracted: true,
-      stage: "TRANSFER_CHECK",
-      traceLog: [
-        ...prev.traceLog,
-        createLogEntry("ENG", "Transitioned to Stage 04 Transfer Verification", "accent"),
-      ],
-    }));
-  };
-
-  const handlePassTransfer = () => {
-    const rootId = session.rootCauseNodeId ?? session.activeNodeId;
-    const rippled = propagateMasteryRipple(session.beliefs, ontology, rootId, session.tracedPath);
-    updateDomainSession(domain, (prev) => ({
-      ...prev,
-      stage: "COMPLETED",
-      transferPassed: true,
-      beliefs: rippled,
-      traceLog: [
-        ...prev.traceLog,
-        createLogEntry(
-          "ENG",
-          `Transfer check passed → Repaired ${
-            getConceptNode(domain, rootId)?.title ?? rootId
-          } (P=0.94) & rippled mastery upward`,
-          "mastered"
-        ),
-      ],
-    }));
-  };
-
-  const canNavigateToStage = (target: SessionStage): boolean => {
-    if (target === "STRESS_TEST") return true;
-    if (target === "TRACING") return session.lastClassification !== null;
-    if (target === "REPAIR_LAB") return session.rootCauseNodeId !== null;
-    if (target === "TRANSFER_CHECK") return session.rootCauseNodeId !== null;
-    return false;
-  };
-
-  const handleSelectStage = (target: SessionStage) => {
-    if (!canNavigateToStage(target)) return;
-    updateDomainSession(domain, (prev) => ({
-      ...prev,
-      stage: target === "TRANSFER_CHECK" && prev.transferPassed ? "COMPLETED" : target,
-    }));
-  };
-
-  const activeRootNode =
-    getConceptNode(domain, session.rootCauseNodeId ?? session.activeNodeId) ?? ontology.nodes[0]!;
-
   return (
     <div
       className="min-h-screen flex flex-col transition-colors duration-200"
       style={{ backgroundColor: "var(--tb-canvas)", color: "var(--tb-text)" }}
     >
-      <Header
-        domain={domain}
-        onDomainChange={handleDomainChange}
-        activeView={activeView}
-        onViewChange={setActiveView}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onResetSession={handleResetSession}
-      />
+      {/* Top Editorial Navigation */}
+      <header
+        className="sticky top-0 z-20 border-b px-4 sm:px-6 py-3"
+        style={{
+          backgroundColor: "var(--tb-surface)",
+          borderColor: "var(--tb-border)",
+        }}
+      >
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="TraceBack Home">
+            <TraceBackLogo size={34} />
+            <div className="flex items-baseline gap-1.5">
+              <span className="tb-display font-bold text-lg leading-none">TraceBack</span>
+              <span
+                className="hidden sm:inline text-xs tb-mono"
+                style={{ color: "var(--tb-text-muted)" }}
+              >
+                / ConstructEd 2026
+              </span>
+            </div>
+          </Link>
 
-      {activeView === "lab" && showGuidedStrip && (
-        <GuidedDemoStrip
-          domainId={domain}
-          isBusy={isClassifying}
-          onSelectPreset={handleSelectPreset}
-          onDismiss={() => setShowGuidedStrip(false)}
-        />
-      )}
-
-      {activeView === "lab" ? (
-        <main className="flex-1 flex flex-col min-w-0">
-          {/* Mobile Pane Switcher (< lg) */}
-          <div
-            className="lg:hidden border-b px-4 py-2 text-xs"
-            style={{
-              backgroundColor: "var(--tb-surface)",
-              borderColor: "var(--tb-border)",
-            }}
-          >
-            <div
-              className="flex rounded p-0.5 border w-full"
-              role="tablist"
-              aria-label="Mobile view switcher"
+          <nav aria-label="Landing navigation" className="flex items-center gap-2 sm:gap-3 text-xs">
+            <Link
+              href="/lab"
+              className="px-2.5 py-1.5 rounded font-medium transition-colors"
+              style={{ color: "var(--tb-text-sec)" }}
+            >
+              Diagnostic Lab
+            </Link>
+            <Link
+              href="/lab?view=eval"
+              className="px-2.5 py-1.5 rounded font-medium transition-colors"
+              style={{ color: "var(--tb-text-sec)" }}
+            >
+              Evaluation
+            </Link>
+            <a
+              href="https://github.com/adr1anwashere/TraceBack"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded font-medium"
+              style={{ color: "var(--tb-text-sec)" }}
+            >
+              <span>GitHub</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+              className="px-2.5 py-1.5 rounded border font-medium inline-flex items-center gap-1.5 cursor-pointer"
               style={{
                 backgroundColor: "var(--tb-subtle)",
-                borderColor: "var(--tb-border)",
+                borderColor: "var(--tb-border-strong)",
+                color: "var(--tb-text)",
               }}
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mobilePane === "workspace"}
-                onClick={() => setMobilePane("workspace")}
-                className="flex-1 py-1.5 rounded font-medium cursor-pointer"
-                style={{
-                  backgroundColor:
-                    mobilePane === "workspace" ? "var(--tb-surface)" : "transparent",
-                  color:
-                    mobilePane === "workspace" ? "var(--tb-text)" : "var(--tb-text-sec)",
-                }}
+              {theme === "light" ? (
+                <>
+                  <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Dark</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Light</span>
+                </>
+              )}
+            </button>
+            <Link
+              href="/lab"
+              className="px-3.5 py-1.5 rounded font-semibold inline-flex items-center gap-1.5 tb-btn-primary"
+            >
+              <span>Launch Lab</span>
+              <ArrowRight className="w-3.5 h-3.5 tb-arrow-nudge" aria-hidden="true" />
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {/* HERO SECTION — Above-the-Fold Persuade Instrument */}
+        <section
+          className="border-b px-4 sm:px-6 py-10 sm:py-14"
+          style={{ borderColor: "var(--tb-border)" }}
+        >
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Copy & Working Launch Controls */}
+            <div className="lg:col-span-7 space-y-6 tb-stage-enter">
+              <h1
+                className="tb-display text-4xl sm:text-5xl font-bold leading-[1.08]"
+                style={{ color: "var(--tb-text)" }}
               >
-                Reasoning Workspace
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mobilePane === "map"}
-                onClick={() => setMobilePane("map")}
-                className="flex-1 py-1.5 rounded font-medium cursor-pointer"
-                style={{
-                  backgroundColor:
-                    mobilePane === "map" ? "var(--tb-surface)" : "transparent",
-                  color: mobilePane === "map" ? "var(--tb-text)" : "var(--tb-text-sec)",
-                }}
+                Right answers hide broken mental models.
+              </h1>
+
+              <p
+                className="text-base sm:text-lg leading-relaxed max-w-[58ch]"
+                style={{ color: "var(--tb-text-sec)" }}
               >
-                Live Concept Map
-              </button>
+                When students get stuck on a hard STEM topic, re-explaining the surface lesson rarely
+                works—the real break sits 1 to 3 prerequisites upstream.{" "}
+                <strong style={{ color: "var(--tb-text)" }}>TraceBack</strong> runs Bayesian
+                backward bisection across a live Prerequisite Knowledge Graph to pinpoint the exact
+                root misconception and repair it visually.
+              </p>
+
+              {/* Immediate Working Launch Bar */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href="/lab"
+                  className="px-5 py-3 rounded text-sm font-semibold inline-flex items-center gap-2 tb-btn-primary"
+                >
+                  <span>Open Diagnostic Lab</span>
+                  <ArrowRight className="w-4 h-4 tb-arrow-nudge" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/lab?domain=biology&preset=preset-bio-saturation"
+                  className="px-4 py-3 rounded border text-sm font-semibold inline-flex items-center gap-2 tb-interactive-row"
+                >
+                  <Zap
+                    className="w-4 h-4 shrink-0"
+                    style={{ color: "var(--tb-accent)" }}
+                    aria-hidden="true"
+                  />
+                  <span>Try 45s Biology Trace</span>
+                  <ArrowRight className="w-3.5 h-3.5 tb-arrow-nudge" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/lab?domain=cs&preset=preset-cs-stack-scope"
+                  className="px-4 py-3 rounded border text-sm font-medium inline-flex items-center gap-2 tb-interactive-row"
+                >
+                  <span>Try CS Recursion Trace</span>
+                  <ArrowRight className="w-3.5 h-3.5 tb-arrow-nudge" aria-hidden="true" />
+                </Link>
+              </div>
+
+              {/* Compact Ground-Truth Strip */}
+              <div
+                className="pt-4 border-t grid grid-cols-3 gap-4 max-w-xl"
+                style={{ borderColor: "var(--tb-border)" }}
+              >
+                <div>
+                  <div
+                    className="tb-mono text-xl sm:text-2xl font-bold"
+                    style={{ color: "var(--tb-mastered)" }}
+                  >
+                    {overall.traceback.rootCauseAccuracyPct}%
+                  </div>
+                  <div className="text-xs mt-0.5" style={{ color: "var(--tb-text-sec)" }}>
+                    Upstream root accuracy (vs {overall.baseline.rootCauseAccuracyPct}% baseline)
+                  </div>
+                </div>
+                <div>
+                  <div
+                    className="tb-mono text-xl sm:text-2xl font-bold"
+                    style={{ color: "var(--tb-accent)" }}
+                  >
+                    {overall.traceback.meanProbesToDiagnosis}
+                  </div>
+                  <div className="text-xs mt-0.5" style={{ color: "var(--tb-text-sec)" }}>
+                    Mean probes to isolate root cause
+                  </div>
+                </div>
+                <div>
+                  <div className="tb-mono text-xl sm:text-2xl font-bold">0</div>
+                  <div className="text-xs mt-0.5" style={{ color: "var(--tb-text-sec)" }}>
+                    Login walls — instant live prototype
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Focal Animated Instrument */}
+            <div className="lg:col-span-5">
+              <LiveTraceHeroWidget />
             </div>
           </div>
+        </section>
 
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-w-0">
-            {/* LEFT PANE: 4-Stage Reasoning Workspace */}
-            <section
-              className={`${
-                mobilePane === "workspace" ? "flex" : "hidden"
-              } lg:flex lg:col-span-6 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r flex-col gap-5 min-w-0`}
+        {/* SECTION 2 — 4-STAGE ARCHITECTURAL RAIL */}
+        <section
+          className="border-b px-4 sm:px-6 py-12"
+          style={{
+            backgroundColor: "var(--tb-surface)",
+            borderColor: "var(--tb-border)",
+          }}
+        >
+          <div className="max-w-6xl mx-auto space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 className="tb-display text-2xl font-bold">
+                Git bisect for conceptual understanding
+              </h2>
+              <span className="tb-mono text-xs" style={{ color: "var(--tb-text-muted)" }}>
+                Deterministic DAG Engine + Constrained Gemini Classifier
+              </span>
+            </div>
+
+            <div
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border rounded-lg overflow-hidden"
               style={{ borderColor: "var(--tb-border)" }}
             >
-              <StepperBar
-                currentStage={session.stage}
-                canNavigateTo={canNavigateToStage}
-                onSelectStage={handleSelectStage}
-              />
-
-              {session.stage === "STRESS_TEST" && (
-                <StressTestCard
-                  ontology={ontology}
-                  reasoning={session.studentReasoning}
-                  isClassifying={isClassifying}
-                  validationError={validationError}
-                  onReasoningChange={(val) => {
-                    setValidationError(null);
-                    updateDomainSession(domain, (prev) => ({
-                      ...prev,
-                      studentReasoning: val,
-                    }));
+              {WORKFLOW_STEPS.map((step, idx) => (
+                <div
+                  key={step.num}
+                  className={`p-5 space-y-2.5 ${
+                    idx < WORKFLOW_STEPS.length - 1
+                      ? "border-b lg:border-b-0 lg:border-r"
+                      : ""
+                  }`}
+                  style={{
+                    backgroundColor: "var(--tb-canvas)",
+                    borderColor: "var(--tb-border)",
                   }}
-                  onSubmit={() => runReasoningClassification(domain, session.studentReasoning)}
-                />
-              )}
-
-              {session.stage === "TRACING" && (
-                <RootTraceCard
-                  ontology={ontology}
-                  session={session}
-                  decision={currentDecision}
-                  lastProbeFeedback={lastProbeFeedback}
-                  onSelectProbeOption={handleSelectProbeOption}
-                  onOpenRepairLab={handleOpenRepairLab}
-                  onResetSession={handleResetSession}
-                />
-              )}
-
-              {session.stage === "REPAIR_LAB" &&
-                (activeRootNode.microLabId === "enzyme_kinetics" ? (
-                  <EnzymeKineticsLab
-                    key={`${domain}-${activeRootNode.id}`}
-                    rootNode={activeRootNode}
-                    labInteracted={session.labInteracted}
-                    onMarkInteracted={handleMarkLabInteracted}
-                    onProceedToTransfer={handleProceedToTransfer}
-                  />
-                ) : (
-                  <CallStackLab
-                    key={`${domain}-${activeRootNode.id}`}
-                    rootNode={activeRootNode}
-                    labInteracted={session.labInteracted}
-                    onMarkInteracted={handleMarkLabInteracted}
-                    onProceedToTransfer={handleProceedToTransfer}
-                  />
-                ))}
-
-              {(session.stage === "TRANSFER_CHECK" || session.stage === "COMPLETED") && (
-                <TransferCheckCard
-                  key={`${domain}-${activeRootNode.id}-${session.transferPassed ? "done" : "open"}`}
-                  domainId={domain}
-                  rootNode={activeRootNode}
-                  transferPassed={session.transferPassed}
-                  onPassTransfer={handlePassTransfer}
-                  onSwitchDomain={handleDomainChange}
-                  onOpenEval={() => setActiveView("eval")}
-                  onResetSession={handleResetSession}
-                />
-              )}
-            </section>
-
-            {/* RIGHT PANE: Live Prerequisite Knowledge Graph */}
-            <section
-              className={`${
-                mobilePane === "map" ? "flex" : "hidden"
-              } lg:flex lg:col-span-6 flex-col min-w-0`}
-            >
-              <ConceptMapPane
-                ontology={ontology}
-                session={session}
-                inspectedNodeId={inspectedNodeId}
-                onInspectNode={(nodeId) =>
-                  setInspectedNodeByDomain((prev) => ({ ...prev, [domain]: nodeId }))
-                }
-              />
-            </section>
+                >
+                  <div className="tb-mono text-xs font-bold" style={{ color: "var(--tb-accent)" }}>
+                    {step.num}
+                  </div>
+                  <h3 className="font-bold text-sm" style={{ color: "var(--tb-text)" }}>
+                    {step.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed" style={{ color: "var(--tb-text-sec)" }}>
+                    {step.body}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-        </main>
-      ) : (
-        <EvalDashboard />
-      )}
+        </section>
+
+        {/* SECTION 3 — CURATED DOMAINS & EMPIRICAL BENCHMARK */}
+        <section className="px-4 sm:px-6 py-12">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Domain Launchers */}
+            <div className="lg:col-span-7 space-y-4">
+              <h2 className="tb-display text-2xl font-bold">
+                Two branching STEM ontologies, two bespoke visual labs
+              </h2>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Link href="/lab?domain=biology" className="tb-lift-card block">
+                  <div
+                    className="tb-lift-inner h-full p-5 rounded-lg border flex flex-col justify-between gap-4"
+                    style={{
+                      backgroundColor: "var(--tb-surface)",
+                      borderColor: "var(--tb-border)",
+                      boxShadow: "var(--tb-shadow)",
+                    }}
+                  >
+                    <div className="space-y-2">
+                      <div
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold"
+                        style={{ color: "var(--tb-accent)" }}
+                      >
+                        <FlaskConical className="w-4 h-4" aria-hidden="true" />
+                        <span>Biology · 6 Nodes · 11 Traps</span>
+                      </div>
+                      <h3 className="tb-display text-lg font-bold">
+                        Enzyme Kinetics &amp; Inhibition
+                      </h3>
+                      <p
+                        className="text-xs leading-relaxed"
+                        style={{ color: "var(--tb-text-sec)" }}
+                      >
+                        Trace linear-rate and catalyst-consumption myths upstream to Active-Site
+                        Saturation, then break the faulty curve in the interactive Michaelis-Menten
+                        lab.
+                      </p>
+                    </div>
+                    <span
+                      className="text-xs font-semibold inline-flex items-center gap-1"
+                      style={{ color: "var(--tb-accent)" }}
+                    >
+                      <span>Launch Biology Lab</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+
+                <Link href="/lab?domain=cs" className="tb-lift-card block">
+                  <div
+                    className="tb-lift-inner h-full p-5 rounded-lg border flex flex-col justify-between gap-4"
+                    style={{
+                      backgroundColor: "var(--tb-surface)",
+                      borderColor: "var(--tb-border)",
+                      boxShadow: "var(--tb-shadow)",
+                    }}
+                  >
+                    <div className="space-y-2">
+                      <div
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold"
+                        style={{ color: "var(--tb-accent)" }}
+                      >
+                        <Layers className="w-4 h-4" aria-hidden="true" />
+                        <span>Computer Science · 6 Nodes · 11 Traps</span>
+                      </div>
+                      <h3 className="tb-display text-lg font-bold">
+                        Recursion &amp; Call Stacks
+                      </h3>
+                      <p
+                        className="text-xs leading-relaxed"
+                        style={{ color: "var(--tb-text-sec)" }}
+                      >
+                        Trace shared-variable loop myths and base-case blind spots upstream to
+                        Per-Frame Stack Scope, then step through live activation frames.
+                      </p>
+                    </div>
+                    <span
+                      className="text-xs font-semibold inline-flex items-center gap-1"
+                      style={{ color: "var(--tb-accent)" }}
+                    >
+                      <span>Launch CS Lab</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              </div>
+            </div>
+
+            {/* Reproducible Evaluation Proof Card */}
+            <div
+              className="lg:col-span-5 p-5 rounded-lg border flex flex-col justify-between gap-5"
+              style={{
+                backgroundColor: "var(--tb-surface)",
+                borderColor: "var(--tb-border)",
+                boxShadow: "var(--tb-shadow)",
+              }}
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span
+                    className="inline-flex items-center gap-1.5 font-semibold"
+                    style={{ color: "var(--tb-mastered)" }}
+                  >
+                    <BarChart3 className="w-4 h-4" aria-hidden="true" />
+                    <span>Reproducible Benchmark (N = {corpusSize})</span>
+                  </span>
+                  <span className="tb-mono" style={{ color: "var(--tb-text-muted)" }}>
+                    npm run eval
+                  </span>
+                </div>
+
+                <h3 className="tb-display text-lg font-bold leading-snug">
+                  Outperforms surface-only grading by +68.7 percentage points
+                </h3>
+
+                <div className="space-y-3 text-xs pt-1">
+                  <div className="space-y-1">
+                    <div className="flex justify-between">
+                      <span>Biology Root Recall</span>
+                      <span className="tb-mono">
+                        {byDomain.biology.traceback.rootCauseAccuracyPct}% vs{" "}
+                        {byDomain.biology.baseline.rootCauseAccuracyPct}%
+                      </span>
+                    </div>
+                    <div
+                      className="h-2 rounded-sm overflow-hidden"
+                      style={{ backgroundColor: "var(--tb-subtle)" }}
+                    >
+                      <div
+                        className="h-full"
+                        style={{
+                          width: `${byDomain.biology.traceback.rootCauseAccuracyPct}%`,
+                          backgroundColor: "var(--tb-accent)",
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between">
+                      <span>CS Root Recall</span>
+                      <span className="tb-mono">
+                        {byDomain.cs.traceback.rootCauseAccuracyPct}% vs{" "}
+                        {byDomain.cs.baseline.rootCauseAccuracyPct}%
+                      </span>
+                    </div>
+                    <div
+                      className="h-2 rounded-sm overflow-hidden"
+                      style={{ backgroundColor: "var(--tb-subtle)" }}
+                    >
+                      <div
+                        className="h-full"
+                        style={{
+                          width: `${byDomain.cs.traceback.rootCauseAccuracyPct}%`,
+                          backgroundColor: "var(--tb-accent)",
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Link
+                href="/lab?view=eval"
+                className="px-4 py-2.5 rounded border text-xs font-semibold inline-flex items-center justify-between gap-2 tb-interactive-row"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Inspect Full Evaluation &amp; Error Analysis</span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 tb-arrow-nudge" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Compact Architectural Footer */}
+      <footer
+        className="border-t px-4 sm:px-6 py-4 text-xs"
+        style={{
+          backgroundColor: "var(--tb-surface)",
+          borderColor: "var(--tb-border)",
+          color: "var(--tb-text-muted)",
+        }}
+      >
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <TraceBackLogo size={22} />
+            <span className="font-semibold" style={{ color: "var(--tb-text)" }}>
+              TraceBack
+            </span>
+            <span>· Build beyond the right answer · ConstructEd 2026</span>
+          </div>
+          <div className="flex items-center gap-4 tb-mono">
+            <span>Zero-login · Offline Fallback Ready</span>
+            <a
+              href="https://github.com/adr1anwashere/TraceBack"
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: "var(--tb-text-sec)" }}
+            >
+              github.com/adr1anwashere/TraceBack
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

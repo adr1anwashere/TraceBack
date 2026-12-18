@@ -29,6 +29,7 @@ html[data-theme="light"] {
   --tb-unvisited: #5F666E;
   --tb-unvisited-bg: #EEEFF1;
   --tb-shadow: 0 1px 2px rgba(17, 19, 21, 0.06);
+  --tb-shadow-elevated: 0 6px 20px -6px rgba(17, 19, 21, 0.12), 0 2px 6px rgba(17, 19, 21, 0.05);
   color-scheme: light;
 }
 
@@ -55,6 +56,7 @@ html[data-theme="dark"] {
   --tb-unvisited: #939CA6;
   --tb-unvisited-bg: #20242A;
   --tb-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --tb-shadow-elevated: 0 10px 26px -8px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 
@@ -87,7 +89,7 @@ a {
 }
 
 .tb-display {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .tb-dots {
@@ -95,14 +97,27 @@ a {
   background-size: 18px 18px;
 }
 
+/* ==========================================================================
+   Purposeful Motion System (Exponential Ease-Out, GPU-First, Motion-Safe)
+   ========================================================================== */
+
 .tb-btn-primary {
   background-color: var(--tb-accent);
   color: var(--tb-accent-fg);
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 110ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 150ms ease;
 }
 
 .tb-btn-primary:hover:not(:disabled) {
   background-color: var(--tb-accent-bright);
+  box-shadow: var(--tb-shadow-elevated);
+}
+
+.tb-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .tb-btn-primary:disabled {
@@ -110,16 +125,147 @@ a {
   cursor: not-allowed;
 }
 
+.tb-btn-primary .tb-arrow-nudge {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tb-btn-primary:hover:not(:disabled) .tb-arrow-nudge {
+  transform: translateX(3px);
+}
+
 .tb-interactive-row {
   background-color: var(--tb-subtle);
   border-color: var(--tb-border);
   color: var(--tb-text);
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 110ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tb-interactive-row:hover:not(:disabled) {
   border-color: var(--tb-border-strong);
   background-color: var(--tb-surface);
+}
+
+.tb-interactive-row:active:not(:disabled) {
+  transform: scale(0.992);
+}
+
+.tb-interactive-row .tb-arrow-nudge {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease;
+}
+
+.tb-interactive-row:hover:not(:disabled) .tb-arrow-nudge {
+  transform: translateX(3px);
+  color: var(--tb-accent) !important;
+}
+
+/* Child-carried lift for landing cards (hovered wrapper stays still — no pointer flicker) */
+.tb-lift-card .tb-lift-inner {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tb-lift-card:hover .tb-lift-inner {
+  transform: translateY(-2px);
+  border-color: var(--tb-border-strong);
+  box-shadow: var(--tb-shadow-elevated);
+}
+
+/* Stage & panel continuity entrance */
+@keyframes tbStageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tb-stage-enter {
+  animation: tbStageEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Call-stack frame push entrance */
+@keyframes tbFramePush {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tb-frame-push {
+  animation: tbFramePush 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Engine trace log line arrival */
+@keyframes tbLogEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.tb-log-enter {
+  animation: tbLogEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Diagnostic active heartbeat dot (probing / live) */
+@keyframes tbPulseDot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.tb-pulse-dot {
+  animation: tbPulseDot 1.6s ease-in-out infinite;
+}
+
+/* Mastery ripple confirmation settle */
+@keyframes tbMasteryRipple {
+  0% {
+    transform: scale(0.985);
+  }
+  45% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tb-mastery-ripple {
+  animation: tbMasteryRipple 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Animated SVG trace dash flow */
+@keyframes tbDashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.tb-edge-flow {
+  stroke-dasharray: 6 6;
+  animation: tbDashFlow 1.05s linear infinite;
 }
 
 /* Inline shimmer for classification loading state */
@@ -140,7 +286,7 @@ a {
     var(--tb-subtle) 75%
   );
   background-size: 200% 100%;
-  animation: tbShimmer 1.4s ease-in-out infinite;
+  animation: tbShimmer 1.35s ease-in-out infinite;
 }
 
 /* React Flow native theme alignment */
@@ -167,8 +313,21 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tb-stage-enter,
+  .tb-frame-push,
+  .tb-log-enter,
+  .tb-pulse-dot,
+  .tb-mastery-ripple,
+  .tb-edge-flow,
   .tb-shimmer {
-    animation: none;
+    animation: none !important;
+  }
+  .tb-lift-card:hover .tb-lift-inner,
+  .tb-btn-primary:active:not(:disabled),
+  .tb-interactive-row:active:not(:disabled),
+  .tb-btn-primary:hover:not(:disabled) .tb-arrow-nudge,
+  .tb-interactive-row:hover:not(:disabled) .tb-arrow-nudge {
+    transform: none !important;
   }
   .react-flow__edge-path {
     animation: none !important;

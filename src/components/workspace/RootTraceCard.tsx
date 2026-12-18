@@ -232,7 +232,7 @@ export function RootTraceCard({
                 >
                   <span>{opt.label}</span>
                   <ArrowRight
-                    className="w-4 h-4 shrink-0"
+                    className="w-4 h-4 shrink-0 tb-arrow-nudge"
                     style={{ color: "var(--tb-text-muted)" }}
                     aria-hidden="true"
                   />
@@ -255,11 +255,11 @@ export function RootTraceCard({
 
         return (
           <section
-            className="p-4 sm:p-5 rounded-lg border-2 space-y-4"
+            className="tb-stage-enter p-4 sm:p-5 rounded-lg border-2 space-y-4"
             style={{
               backgroundColor: "var(--tb-surface)",
               borderColor: "var(--tb-root)",
-              boxShadow: "var(--tb-shadow)",
+              boxShadow: "var(--tb-shadow-elevated)",
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -307,7 +307,7 @@ export function RootTraceCard({
               >
                 <FlaskConical className="w-4 h-4" aria-hidden="true" />
                 <span>Open Visual Repair Lab</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 tb-arrow-nudge" aria-hidden="true" />
               </button>
             </div>
           </section>

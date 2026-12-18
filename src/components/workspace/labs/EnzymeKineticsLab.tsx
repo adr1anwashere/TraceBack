@@ -349,7 +349,11 @@ export function EnzymeKineticsLab({
             </span>
             <div className="flex items-center gap-2">
               <span className="tb-mono" style={{ color: "var(--tb-text-sec)" }}>
-                Product formed: <strong>{cumulativeProduct}</strong> · Intact enzymes:{" "}
+                Product formed:{" "}
+                <strong key={turnoverCycles} className="inline-block tb-mastery-ripple">
+                  {cumulativeProduct}
+                </strong>{" "}
+                · Intact enzymes:{" "}
                 <strong style={{ color: "var(--tb-mastered)" }}>
                   {TOTAL_ENZYMES}/{TOTAL_ENZYMES}
                 </strong>
@@ -388,8 +392,13 @@ export function EnzymeKineticsLab({
               return (
                 <div
                   key={idx}
-                  className="py-1.5 px-1 rounded border text-center tb-mono font-semibold transition-colors duration-150"
-                  style={{ backgroundColor: bg, borderColor: border, color: fg }}
+                  className="py-1.5 px-1 rounded border text-center tb-mono font-semibold transition-all duration-200"
+                  style={{
+                    backgroundColor: bg,
+                    borderColor: border,
+                    color: fg,
+                    transform: isBound ? "scale(1)" : "scale(0.96)",
+                  }}
                   title={
                     isDisabled
                       ? "Allosterically inhibited enzyme"
@@ -466,7 +475,7 @@ export function EnzymeKineticsLab({
             className="px-4 py-2 rounded text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer tb-btn-primary"
           >
             <span>I See Why — Test My Fix</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 tb-arrow-nudge" aria-hidden="true" />
           </button>
         </div>
       </div>
