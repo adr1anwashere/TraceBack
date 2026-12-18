@@ -11,6 +11,8 @@ import { classifyRateLimiter, extractClientIp } from "@/lib/rateLimit";
 
 const FALLBACK_MODEL_NAME = "deterministic-fallback-v1";
 
+export const maxDuration = 20;
+
 export async function POST(request: Request): Promise<NextResponse> {
   const startedAt = Date.now();
 
@@ -55,6 +57,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     ? classifyRateLimiter.check(clientIp)
     : { allowed: false, remaining: 0, resetAfterMs: 0 };
 
+  let fallbackReason: string = !hasApiKey
+    ? "missing_api_key"
+    : !rateDecision.allowed
+      ? "rate_limited"
+      : "none";
+
   if (hasApiKey && rateDecision.allowed) {
     try {
       const live = await classifyWithGemini(node, studentText);
@@ -65,8 +73,14 @@ export async function POST(request: Request): Promise<NextResponse> {
         result: live.result,
       };
       return NextResponse.json(ClassifyResponseSchema.parse(payload), { status: 200 });
-    } catch {
-      // Gracefully fall through to deterministic fallback (zero-flake demo guarantee)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "unknown_error";
+      fallbackReason = msg.toLowerCase().includes("abort")
+        ? "timeout"
+        : msg.toLowerCase().includes("zod") || msg.toLowerCase().includes("hallucinated")
+          ? "schema_mismatch"
+          : "api_error";
+      console.warn(`[/api/classify] Falling back (${fallbackReason}): ${msg.slice(0, 180)}`);
     }
   }
 
@@ -78,5 +92,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     result: fallbackResult,
   };
 
-  return NextResponse.json(ClassifyResponseSchema.parse(fallbackPayload), { status: 200 });
+  return NextResponse.json(ClassifyResponseSchema.parse(fallbackPayload), {
+    status: 200,
+    headers: { "X-TraceBack-Fallback-Reason": fallbackReason },
+  });
 }
