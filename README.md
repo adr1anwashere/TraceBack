@@ -2,6 +2,10 @@
 
 > **Build beyond the right answer — trace misconceptions back to their root prerequisite.**
 
+- **Live Prototype:** https://trace-back-blond.vercel.app *(zero login required)*
+- **Repository:** https://github.com/adr1anwashere/TraceBack
+- **Event:** ConstructEd 2026
+
 Built for **ConstructEd 2026**, **TraceBack** is a diagnostic learning engine designed to solve the widening gap between *getting the right homework answer* and *holding a coherent mental model*. Instead of grading output accuracy or dumping walls of AI-generated tutoring prose, TraceBack stress-tests a student's reasoning, runs **Bayesian backward bisection** (`git bisect` on a Prerequisite Knowledge Graph) to pinpoint the exact upstream misconception 1–3 hops earlier, repairs it through a **hand-crafted visual counterexample lab**, and verifies transfer before rippling mastery back up the graph.
 
 ---

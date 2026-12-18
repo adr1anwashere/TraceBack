@@ -2,6 +2,11 @@
 
 > Ready to copy-paste into Devpost. Structured directly around ConstructEd 2026's four judging criteria from [submission requirements.md](./submission%20requirements.md).
 
+## Submission Links
+- **Live Prototype (Vercel):** https://trace-back-blond.vercel.app
+- **Public GitHub Repository:** https://github.com/adr1anwashere/TraceBack
+- **Demonstration Video:** *(add YouTube/Loom link after recording)*
+
 ---
 
 ## Tagline (Devpost Subtitle)

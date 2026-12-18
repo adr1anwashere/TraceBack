@@ -38,8 +38,10 @@ Execute a final Impeccable polish & engineering hardening pass, eliminate remain
 
 ---
 
-## 5. Final Human Launch Steps (Before Dec 29, 2026 @ 12:45 PM GMT+7)
-1. **Live Gemini Configured & Verified:** Added `GEMINI_API_KEY` to gitignored `.env.local` and updated default model to `gemini-3.5-flash-lite` (after live smoke testing flagged `gemini-2.5-flash` as deprecated for new keys). Verified live JSON classification on the `BIO-30` diner analogy (`968ms`, `isMasteredReasoning: true`, `confidence: 0.95`). *(Optional: run `npx tsx eval/runBenchmark.ts --live` to capture live-Gemini benchmark numbers across all 60 traces!)*
-2. **Push to GitHub & Deploy to Vercel:** Initialize git, push to a public GitHub repository, import into Vercel, add `GEMINI_API_KEY` under **Project Settings → Environment Variables**, and click **Deploy**.
-3. **Record 2:45 Demo Video:** Follow the shot-by-shot table in [DEVPOST_SUBMISSION.md](./DEVPOST_SUBMISSION.md) using your live Vercel URL.
-4. **Submit on Devpost:** Paste the write-up from [DEVPOST_SUBMISSION.md](./DEVPOST_SUBMISSION.md), attach the public GitHub URL, live Vercel URL, and demo video link before **December 29, 2026 @ 12:45 PM GMT+7**.
+## 5. Deployment & Launch Status (Deadline: Dec 29, 2026 @ 12:45 PM GMT+7)
+1. **Live Gemini Configured & Verified:** Added `GEMINI_API_KEY` to gitignored `.env.local` and updated default model to `gemini-3.5-flash-lite` (after live smoke testing flagged `gemini-2.5-flash` as deprecated for new keys). Verified live JSON classification on the `BIO-30` diner analogy (`968ms`, `isMasteredReasoning: true`, `confidence: 0.95`).
+2. **GitHub & Vercel Deployed:**
+   - Public GitHub Repository: https://github.com/adr1anwashere/TraceBack
+   - Live Production Prototype: https://trace-back-blond.vercel.app
+3. **Record 2:45 Demo Video:** Follow the shot-by-shot table in [DEVPOST_SUBMISSION.md](./DEVPOST_SUBMISSION.md) using the live Vercel URL.
+4. **Submit on Devpost:** Paste the write-up from [DEVPOST_SUBMISSION.md](./DEVPOST_SUBMISSION.md), attach the GitHub URL, Vercel URL, and demo video link before **December 29, 2026 @ 12:45 PM GMT+7**.
