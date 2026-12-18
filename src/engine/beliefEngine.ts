@@ -62,6 +62,52 @@ export function initDomainBeliefs(ontology: DomainOntology): Record<string, Node
   return beliefs;
 }
 
+/**
+ * Pre-seeds the Knowledge Graph on first load in an illustrative diagnostic story state:
+ * top topic probing (amber), one foundational prerequisite mastered (green),
+ * one upstream concept flagged as root cause (red), and remaining nodes unvisited (gray).
+ * Once the student submits an explanation, live Bayesian updates start fresh from priors.
+ */
+export function initPreviewBeliefs(ontology: DomainOntology): {
+  beliefs: Record<string, NodeBelief>;
+  previewRootId: string;
+  previewTracePath: string[];
+} {
+  const beliefs = initDomainBeliefs(ontology);
+  const targetId = ontology.targetNodeId;
+  const previewRootId =
+    ontology.id === "biology" ? "active_site_saturation" : "per_frame_stack_scope";
+  const foundationId =
+    ontology.id === "biology" ? "catalyst_conservation" : "function_invocation";
+
+  const targetBelief = beliefs[targetId];
+  if (targetBelief) {
+    targetBelief.masteryProb = 0.58;
+    targetBelief.status = "probing";
+  }
+
+  const rootBelief = beliefs[previewRootId];
+  if (rootBelief) {
+    rootBelief.masteryProb = 0.22;
+    rootBelief.status = "root_cause";
+    rootBelief.suspectedMisconceptionId =
+      ontology.nodes.find((n) => n.id === previewRootId)?.misconceptions[0]?.id ?? null;
+  }
+
+  const foundationBelief = beliefs[foundationId];
+  if (foundationBelief) {
+    foundationBelief.masteryProb = 0.88;
+    foundationBelief.status = "mastered";
+  }
+
+  const previewTracePath = getShortestTracePath(ontology, targetId, previewRootId);
+  return {
+    beliefs,
+    previewRootId,
+    previewTracePath: previewTracePath.length > 0 ? previewTracePath : [targetId, previewRootId],
+  };
+}
+
 function cloneBeliefs(beliefs: Record<string, NodeBelief>): Record<string, NodeBelief> {
   const next: Record<string, NodeBelief> = {};
   for (const [id, b] of Object.entries(beliefs)) {

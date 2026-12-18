@@ -74,7 +74,7 @@ export function StepperBar({
                   {isCompleted && !isActive ? (
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                   ) : (
-                    <span className="tb-mono font-semibold">{step.number}.</span>
+                    <span className="font-semibold">{step.number}.</span>
                   )}
                   <span>{step.label}</span>
                 </button>

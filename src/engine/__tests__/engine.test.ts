@@ -8,6 +8,7 @@ import {
   applyProbeAnswer,
   bayesUpdate,
   initDomainBeliefs,
+  initPreviewBeliefs,
   markRootCauseIsolated,
   MASTERY_THRESHOLD,
   propagateMasteryRipple,
@@ -99,6 +100,18 @@ describe("Bayesian Belief Engine & Mastery Ripple", () => {
     expect(rippled["active_site_saturation"]?.masteryProb).toBe(REPAIRED_POSTERIOR);
     expect(rippled["michaelis_menten_curve"]?.status).toBe("mastered");
     expect(rippled["competitive_inhibition"]?.status).toBe("mastered");
+  });
+
+  it("pre-seeds illustrative first-load graph states (probing, mastered, root_cause, unvisited)", () => {
+    for (const ontology of [BIOLOGY_ONTOLOGY, CS_ONTOLOGY]) {
+      const preview = initPreviewBeliefs(ontology);
+      const statuses = Object.values(preview.beliefs).map((b) => b.status);
+      expect(preview.beliefs[ontology.targetNodeId]?.status).toBe("probing");
+      expect(statuses).toContain("mastered");
+      expect(statuses).toContain("root_cause");
+      expect(statuses).toContain("unvisited");
+      expect(preview.previewTracePath.length).toBeGreaterThanOrEqual(2);
+    }
   });
 });
 

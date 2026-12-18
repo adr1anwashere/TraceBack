@@ -52,10 +52,10 @@ export function Header({
               TraceBack
             </span>
             <span
-              className="hidden md:inline text-xs tb-mono"
+              className="hidden md:inline text-xs"
               style={{ color: "var(--tb-text-muted)" }}
             >
-              / diagnostic engine
+              / Diagnostic Engine
             </span>
           </div>
         </Link>

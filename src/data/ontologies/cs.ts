@@ -48,7 +48,7 @@ export const CS_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "Accurate recursive execution requires tracking both the descent (pushing suspended calls) and the unwinding phase (combining returned values with each frame's local state).",
       tier: 0,
-      position: { x: 240, y: 0 },
+      position: { x: 245, y: 0 },
       masteryKeywords: [
         "stack frame",
         "separate",
@@ -170,7 +170,7 @@ export const CS_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "The base case returns a concrete value to its immediate caller, halting recursive descent and initiating frame-by-frame stack unwinding.",
       tier: 1,
-      position: { x: 60, y: 155 },
+      position: { x: 35, y: 175 },
       masteryKeywords: ["immediate caller", "unwind", "one frame", "resumes", "stops descent", "pending work"],
       misconceptions: [
         {
@@ -249,7 +249,7 @@ export const CS_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "When a callee executes `return expr`, the evaluated value substitutes for the call expression inside the paused caller frame.",
       tier: 1,
-      position: { x: 420, y: 155 },
+      position: { x: 455, y: 175 },
       masteryKeywords: ["substitutes", "replaces call", "passed back", "captured", "caller receives"],
       misconceptions: [
         {
@@ -319,7 +319,7 @@ export const CS_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "Every function call pushes a brand-new activation record (stack frame) onto the call stack, giving that call its own private parameter and local variable bindings.",
       tier: 2,
-      position: { x: 60, y: 310 },
+      position: { x: 35, y: 350 },
       masteryKeywords: ["activation record", "isolated", "separate frame", "private copy", "own local", "each call"],
       misconceptions: [
         {
@@ -404,7 +404,7 @@ export const CS_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "Because each active call consumes a real stack frame in finite memory, recursive arguments must strictly progress toward a reachable base case or trigger a Stack Overflow.",
       tier: 2,
-      position: { x: 420, y: 310 },
+      position: { x: 455, y: 350 },
       masteryKeywords: ["stack overflow", "finite memory", "converge", "progress", "reachable base case"],
       misconceptions: [
         {
@@ -465,7 +465,7 @@ export const CS_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "Invoking any function transfers control to the callee while suspending the caller at that exact instruction; once the callee returns, the caller resumes from the exact suspension point.",
       tier: 3,
-      position: { x: 240, y: 465 },
+      position: { x: 245, y: 525 },
       masteryKeywords: ["pauses", "suspends", "resumes", "transfers control", "waits for callee"],
       misconceptions: [
         {

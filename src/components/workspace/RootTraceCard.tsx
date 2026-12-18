@@ -208,8 +208,9 @@ export function RootTraceCard({
               >
                 Upstream Prerequisite Check
               </span>
-              <span className="tb-mono" style={{ color: "var(--tb-text-muted)" }}>
-                Target: {probeNode.title} · Info-Gain {decision.infoGainScore.toFixed(2)}
+              <span className="text-xs font-medium" style={{ color: "var(--tb-text-sec)" }}>
+                Target: {probeNode.title} · Info-Gain{" "}
+                <span className="tb-mono">{decision.infoGainScore.toFixed(2)}</span>
               </span>
             </div>
 
@@ -273,7 +274,7 @@ export function RootTraceCard({
                 <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Root Misconception Isolated</span>
               </span>
-              <span className="tb-mono font-medium" style={{ color: "var(--tb-text-muted)" }}>
+              <span className="text-xs font-medium" style={{ color: "var(--tb-text-sec)" }}>
                 {decision.hopsUpstream}{" "}
                 {decision.hopsUpstream === 1 ? "hop" : "hops"} upstream
               </span>
@@ -297,7 +298,7 @@ export function RootTraceCard({
             </div>
 
             <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs tb-mono" style={{ color: "var(--tb-text-muted)" }}>
+              <span className="text-xs" style={{ color: "var(--tb-text-muted)" }}>
                 Next: Interactive counterexample for {rootNode.title}
               </span>
               <button

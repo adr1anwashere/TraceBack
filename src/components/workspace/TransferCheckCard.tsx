@@ -63,7 +63,7 @@ export function TransferCheckCard({
           >
             Transfer Verification
           </span>
-          <span className="tb-mono" style={{ color: "var(--tb-text-muted)" }}>
+          <span className="text-xs" style={{ color: "var(--tb-text-muted)" }}>
             Novel scenario · {rootNode.title}
           </span>
         </div>
@@ -151,7 +151,7 @@ export function TransferCheckCard({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-xs tb-mono">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
             <span
               className="px-2 py-1 rounded border"
               style={{ backgroundColor: "var(--tb-surface)", borderColor: "var(--tb-border)" }}

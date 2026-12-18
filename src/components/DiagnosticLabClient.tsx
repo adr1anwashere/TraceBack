@@ -68,8 +68,8 @@ export function DiagnosticLabClient({
     getServerSessionsSnapshot
   );
   const [inspectedNodeByDomain, setInspectedNodeByDomain] = useState<Record<DomainId, string>>({
-    biology: "competitive_inhibition",
-    cs: "recursive_tracing",
+    biology: "active_site_saturation",
+    cs: "per_frame_stack_scope",
   });
   const [isClassifying, setIsClassifying] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -175,7 +175,7 @@ export function DiagnosticLabClient({
       }
 
       const classifyData = parsed.data;
-      const freshSession = createInitialDomainSession(targetDomain);
+      const freshSession = createInitialDomainSession(targetDomain, { freshPriors: true });
       const evidenceOutcome = applyClassificationEvidence(
         freshSession.beliefs,
         targetOntology,
@@ -424,8 +424,8 @@ export function DiagnosticLabClient({
 
   return (
     <div
-      className="min-h-screen flex flex-col transition-colors duration-200"
-      style={{ backgroundColor: "var(--tb-canvas)", color: "var(--tb-text)" }}
+      className="min-h-screen flex flex-col transition-colors duration-200 tb-grid-bg"
+      style={{ color: "var(--tb-text)" }}
     >
       <Header
         domain={domain}

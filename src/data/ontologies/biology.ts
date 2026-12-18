@@ -49,7 +49,7 @@ export const BIOLOGY_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "A competitive inhibitor binds reversibly to the enzyme's active site, raising apparent Km while leaving Vmax unchanged at saturating substrate concentrations.",
       tier: 0,
-      position: { x: 240, y: 0 },
+      position: { x: 245, y: 0 },
       masteryKeywords: [
         "active site",
         "outcompete",
@@ -175,7 +175,7 @@ export const BIOLOGY_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "Reaction velocity V0 = (Vmax · [S]) / (Km + [S]) rises steeply at low [S] (first-order) and asymptotically flattens toward Vmax at high [S] (zero-order).",
       tier: 1,
-      position: { x: 60, y: 155 },
+      position: { x: 35, y: 175 },
       masteryKeywords: ["hyperbolic", "asymptote", "plateau", "zero order", "vmax", "half vmax", "saturate"],
       misconceptions: [
         {
@@ -262,7 +262,7 @@ export const BIOLOGY_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "Substrates and competitive inhibitors associate and dissociate continuously via non-covalent bonds, so occupancy depends on relative concentrations and affinity.",
       tier: 1,
-      position: { x: 420, y: 155 },
+      position: { x: 455, y: 175 },
       masteryKeywords: ["reversible", "equilibrium", "unbind", "dissociate", "non-covalent", "dynamic"],
       misconceptions: [
         {
@@ -340,7 +340,7 @@ export const BIOLOGY_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "Each enzyme molecule catalyzes one substrate turnover at a time. When virtually all enzyme active sites are bound in ES complexes, adding more substrate cannot increase velocity.",
       tier: 2,
-      position: { x: 60, y: 310 },
+      position: { x: 35, y: 350 },
       masteryKeywords: ["finite", "occupied", "busy", "wait", "all active sites", "full capacity", "queue", "saturated"],
       misconceptions: [
         {
@@ -425,7 +425,7 @@ export const BIOLOGY_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "A pure non-competitive inhibitor binds an allosteric site distinct from the active site, reducing the fraction of catalytically functional enzymes and lowering Vmax even at saturating [S].",
       tier: 2,
-      position: { x: 420, y: 310 },
+      position: { x: 455, y: 350 },
       masteryKeywords: ["allosteric", "different site", "lowers vmax", "cannot outcompete", "conformational"],
       misconceptions: [
         {
@@ -486,7 +486,7 @@ export const BIOLOGY_ONTOLOGY: DomainOntology = {
       formalDefinition:
         "Enzymes accelerate reactions by lowering activation energy and are regenerated intact after each turnover, allowing a tiny enzyme concentration to process huge substrate pools.",
       tier: 3,
-      position: { x: 240, y: 465 },
+      position: { x: 245, y: 525 },
       masteryKeywords: ["reused", "unchanged", "not consumed", "regenerated", "catalyst", "activation energy"],
       misconceptions: [
         {

@@ -9,6 +9,7 @@ import {
   ReactFlow,
   type Edge,
 } from "@xyflow/react";
+import { CheckCircle2, Circle, CircleDashed, OctagonAlert } from "lucide-react";
 import {
   ConceptNode,
   type ConceptFlowNode,
@@ -104,67 +105,64 @@ export function ConceptMapPane({
     ontology.nodes.find((n) => n.id === inspectedNodeId) ?? ontology.nodes[0]!;
 
   return (
-    <div
-      className="flex flex-col flex-1 min-w-0"
-      style={{ backgroundColor: "var(--tb-canvas)" }}
-    >
-      {/* Map Header & Semantic Legend */}
+    <div className="flex flex-col flex-1 min-w-0">
+      {/* Map Header & High-Clarity Shape + Label Legend */}
       <div
-        className="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 text-xs"
+        className="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2.5 text-xs"
         style={{
           backgroundColor: "var(--tb-surface)",
           borderColor: "var(--tb-border)",
         }}
       >
-        <div className="flex items-center gap-2">
-          <span className="font-semibold" style={{ color: "var(--tb-text)" }}>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="tb-display text-sm font-semibold" style={{ color: "var(--tb-text)" }}>
             Prerequisite Knowledge Graph
-          </span>
+          </h2>
           <span
-            className="tb-mono px-1.5 py-0.5 rounded"
+            className="px-2 py-0.5 rounded font-medium"
             style={{
               backgroundColor: "var(--tb-subtle)",
-              color: "var(--tb-text-muted)",
+              color: "var(--tb-text-sec)",
             }}
           >
-            {ontology.nodes.length} nodes · Click node to inspect
+            {ontology.nodes.length} concepts · Click any node to inspect
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: "var(--tb-mastered)" }}
-            />
-            Mastered
+        <div className="flex flex-wrap items-center gap-3 font-medium">
+          <span
+            className="inline-flex items-center gap-1.5"
+            style={{ color: "var(--tb-mastered)" }}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Mastered</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: "var(--tb-probing)" }}
-            />
-            Probing
+          <span
+            className="inline-flex items-center gap-1.5"
+            style={{ color: "var(--tb-probing)" }}
+          >
+            <CircleDashed className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Probing</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: "var(--tb-root)" }}
-            />
-            Root Cause
+          <span
+            className="inline-flex items-center gap-1.5"
+            style={{ color: "var(--tb-root)" }}
+          >
+            <OctagonAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Root Cause</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: "var(--tb-unvisited)" }}
-            />
-            Unvisited
+          <span
+            className="inline-flex items-center gap-1.5"
+            style={{ color: "var(--tb-unvisited)" }}
+          >
+            <Circle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Unvisited</span>
           </span>
         </div>
       </div>
 
       {/* Interactive React Flow Canvas */}
-      <div className="flex-1 min-h-[440px] w-full relative">
+      <div className="flex-1 min-h-[480px] w-full relative">
         <ReactFlow
           key={ontology.id}
           nodes={flowNodes}
@@ -172,18 +170,18 @@ export function ConceptMapPane({
           nodeTypes={nodeTypes}
           onNodeClick={(_event, node) => onInspectNode(node.id)}
           fitView
-          fitViewOptions={{ padding: 0.16, maxZoom: 1 }}
-          minZoom={0.55}
+          fitViewOptions={{ padding: 0.14, maxZoom: 0.98 }}
+          minZoom={0.5}
           maxZoom={1.35}
           nodesConnectable={false}
           elementsSelectable
           proOptions={{ hideAttribution: true }}
         >
           <Background
-            variant={BackgroundVariant.Dots}
-            gap={18}
-            size={1.25}
-            color="var(--tb-dot)"
+            variant={BackgroundVariant.Lines}
+            gap={32}
+            lineWidth={1}
+            color="var(--tb-grid-line)"
           />
           <Controls showInteractive={false} position="bottom-left" />
         </ReactFlow>

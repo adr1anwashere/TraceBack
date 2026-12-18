@@ -1,12 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import {
+  CheckCircle2,
+  Circle,
+  CircleDashed,
+  OctagonAlert,
+  Pause,
+  Play,
+} from "lucide-react";
 import type { DomainId } from "@/engine/types";
+
+type PreviewStatus = "probing" | "waiting" | "root" | "mastered" | "unvisited";
 
 interface BeatNode {
   title: string;
-  status: "probing" | "root" | "mastered" | "unvisited";
+  status: PreviewStatus;
   label: string;
   pct: number;
 }
@@ -29,36 +38,36 @@ const PREVIEW_TRACES: Record<DomainId, { label: string; beats: TraceBeat[] }> = 
         telemetry: "Final answer correct (Vmax unchanged) — counterfactual exposes linear-rate myth",
         edgeMode: "idle",
         nodes: [
-          { title: "Competitive Inhibition", status: "probing", label: "Fragile", pct: 58 },
+          { title: "Competitive Inhibition", status: "probing", label: "Probing", pct: 58 },
           { title: "Michaelis-Menten Curve", status: "unvisited", label: "Unvisited", pct: 50 },
           { title: "Active-Site Saturation", status: "unvisited", label: "Unvisited", pct: 50 },
         ],
       },
       {
         step: "2",
-        title: "Bisect Upstream",
+        title: "Bisect",
         telemetry: "Bayesian DAG bisect walks 2 hops upstream → isolates Active-Site Saturation",
         edgeMode: "tracing",
         nodes: [
-          { title: "Competitive Inhibition", status: "probing", label: "Symptom", pct: 38 },
+          { title: "Competitive Inhibition", status: "waiting", label: "Symptom", pct: 38 },
           { title: "Michaelis-Menten Curve", status: "probing", label: "Probing", pct: 42 },
           { title: "Active-Site Saturation", status: "root", label: "Root Cause", pct: 18 },
         ],
       },
       {
         step: "3",
-        title: "Visual Repair",
+        title: "Repair Lab",
         telemetry: "Enzyme Kinetics Lab breaks linear rule as 9/10 active sites saturate at [S]=68 mM",
         edgeMode: "tracing",
         nodes: [
-          { title: "Competitive Inhibition", status: "probing", label: "Waiting", pct: 44 },
-          { title: "Michaelis-Menten Curve", status: "probing", label: "Waiting", pct: 48 },
-          { title: "Active-Site Saturation", status: "root", label: "Repairing Lab", pct: 64 },
+          { title: "Competitive Inhibition", status: "waiting", label: "Waiting", pct: 44 },
+          { title: "Michaelis-Menten Curve", status: "waiting", label: "Waiting", pct: 48 },
+          { title: "Active-Site Saturation", status: "root", label: "Repairing Lab", pct: 24 },
         ],
       },
       {
         step: "4",
-        title: "Mastery Ripple",
+        title: "Ripple",
         telemetry: "Transfer verified → Active-Site Saturation repaired (94%), mastery ripples upward",
         edgeMode: "repaired",
         nodes: [
@@ -78,36 +87,36 @@ const PREVIEW_TRACES: Record<DomainId, { label: string; beats: TraceBeat[] }> = 
         telemetry: "Output factorial(3) = 6 correct — twist exposes shared-variable overwrite myth",
         edgeMode: "idle",
         nodes: [
-          { title: "Recursive Tracing", status: "probing", label: "Fragile", pct: 56 },
+          { title: "Recursive Tracing", status: "probing", label: "Probing", pct: 56 },
           { title: "Base Case & Unwinding", status: "unvisited", label: "Unvisited", pct: 50 },
           { title: "Per-Frame Stack Scope", status: "unvisited", label: "Unvisited", pct: 50 },
         ],
       },
       {
         step: "2",
-        title: "Bisect Upstream",
+        title: "Bisect",
         telemetry: "Bayesian DAG bisect walks 2 hops upstream → isolates Per-Frame Stack Scope",
         edgeMode: "tracing",
         nodes: [
-          { title: "Recursive Tracing", status: "probing", label: "Symptom", pct: 36 },
+          { title: "Recursive Tracing", status: "waiting", label: "Symptom", pct: 36 },
           { title: "Base Case & Unwinding", status: "probing", label: "Probing", pct: 41 },
           { title: "Per-Frame Stack Scope", status: "root", label: "Root Cause", pct: 16 },
         ],
       },
       {
         step: "3",
-        title: "Visual Repair",
+        title: "Repair Lab",
         telemetry: "Call-Stack Lab contrasts isolated frames (3*2*1 = 6) vs shared n (1*1*1 = 1)",
         edgeMode: "tracing",
         nodes: [
-          { title: "Recursive Tracing", status: "probing", label: "Waiting", pct: 42 },
-          { title: "Base Case & Unwinding", status: "probing", label: "Waiting", pct: 46 },
-          { title: "Per-Frame Stack Scope", status: "root", label: "Repairing Lab", pct: 66 },
+          { title: "Recursive Tracing", status: "waiting", label: "Waiting", pct: 42 },
+          { title: "Base Case & Unwinding", status: "waiting", label: "Waiting", pct: 46 },
+          { title: "Per-Frame Stack Scope", status: "root", label: "Repairing Lab", pct: 22 },
         ],
       },
       {
         step: "4",
-        title: "Mastery Ripple",
+        title: "Ripple",
         telemetry: "Transfer verified → Per-Frame Stack Scope repaired (94%), mastery ripples upward",
         edgeMode: "repaired",
         nodes: [
@@ -120,22 +129,88 @@ const PREVIEW_TRACES: Record<DomainId, { label: string; beats: TraceBeat[] }> = 
   },
 };
 
-function nodeTone(status: BeatNode["status"]) {
-  if (status === "mastered") return { fg: "var(--tb-mastered)", bg: "var(--tb-mastered-bg)" };
-  if (status === "probing") return { fg: "var(--tb-probing)", bg: "var(--tb-probing-bg)" };
-  if (status === "root") return { fg: "var(--tb-root)", bg: "var(--tb-root-bg)" };
-  return { fg: "var(--tb-unvisited)", bg: "var(--tb-unvisited-bg)" };
+function previewVisual(status: PreviewStatus) {
+  switch (status) {
+    case "mastered":
+      return {
+        fg: "var(--tb-mastered)",
+        bg: "var(--tb-mastered-bg)",
+        cardBg: "var(--tb-surface)",
+        borderColor: "var(--tb-mastered)",
+        borderStyle: "solid" as const,
+        borderWidth: 2,
+        calm: false,
+      };
+    case "root":
+      return {
+        fg: "var(--tb-accent)",
+        bg: "var(--tb-accent-soft)",
+        cardBg: "var(--tb-surface)",
+        borderColor: "var(--tb-accent)",
+        borderStyle: "solid" as const,
+        borderWidth: 2,
+        calm: false,
+      };
+    case "probing":
+      return {
+        fg: "var(--tb-probing)",
+        bg: "var(--tb-probing-bg)",
+        cardBg: "var(--tb-surface)",
+        borderColor: "var(--tb-probing)",
+        borderStyle: "dashed" as const,
+        borderWidth: 2,
+        calm: false,
+      };
+    case "waiting":
+      return {
+        fg: "var(--tb-text-sec)",
+        bg: "var(--tb-subtle)",
+        cardBg: "var(--tb-surface)",
+        borderColor: "var(--tb-border)",
+        borderStyle: "solid" as const,
+        borderWidth: 1,
+        calm: true,
+      };
+    default:
+      return {
+        fg: "var(--tb-unvisited)",
+        bg: "var(--tb-unvisited-bg)",
+        cardBg: "var(--tb-surface)",
+        borderColor: "var(--tb-border)",
+        borderStyle: "solid" as const,
+        borderWidth: 1,
+        calm: true,
+      };
+  }
+}
+
+function PreviewStatusIcon({ status }: { status: PreviewStatus }) {
+  switch (status) {
+    case "mastered":
+      return <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
+    case "root":
+      return <OctagonAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
+    case "probing":
+      return <CircleDashed className="w-3.5 h-3.5 shrink-0 tb-pulse-dot" aria-hidden="true" />;
+    case "waiting":
+      return <CircleDashed className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
+    default:
+      return <Circle className="w-3 h-3 shrink-0" aria-hidden="true" />;
+  }
 }
 
 export function LiveTraceHeroWidget() {
   const [domain, setDomain] = useState<DomainId>("biology");
-  const [beatIdx, setBeatIdx] = useState<number>(1);
+  const [beatIdx, setBeatIdx] = useState<number>(2);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isHovered, setIsHovered] = useState<boolean>(false);
 
   useEffect(() => {
     if (!isPlaying || isHovered) return;
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
@@ -143,7 +218,7 @@ export function LiveTraceHeroWidget() {
       if (document.visibilityState === "visible") {
         setBeatIdx((prev) => (prev + 1) % 4);
       }
-    }, 3100);
+    }, 3400);
 
     return () => window.clearInterval(timer);
   }, [isPlaying, isHovered]);
@@ -154,7 +229,7 @@ export function LiveTraceHeroWidget() {
     beat.edgeMode === "repaired"
       ? "var(--tb-mastered)"
       : beat.edgeMode === "tracing"
-        ? "var(--tb-root)"
+        ? "var(--tb-accent)"
         : "var(--tb-border-strong)";
 
   return (
@@ -184,7 +259,7 @@ export function LiveTraceHeroWidget() {
                 beat.edgeMode === "repaired"
                   ? "var(--tb-mastered)"
                   : beat.edgeMode === "tracing"
-                    ? "var(--tb-root)"
+                    ? "var(--tb-accent)"
                     : "var(--tb-probing)",
             }}
           />
@@ -207,7 +282,7 @@ export function LiveTraceHeroWidget() {
                 aria-pressed={domain === d}
                 onClick={() => {
                   setDomain(d);
-                  setBeatIdx(1);
+                  setBeatIdx(2);
                 }}
                 className="px-2 py-0.5 rounded font-medium cursor-pointer transition-colors"
                 style={{
@@ -234,15 +309,12 @@ export function LiveTraceHeroWidget() {
         </div>
       </div>
 
-      {/* Dotted Graph Preview Canvas */}
-      <div className="tb-dots p-4 sm:p-5">
-        <div className="max-w-[340px] mx-auto flex flex-col items-center">
+      {/* Preview Canvas */}
+      <div className="tb-grid-bg p-4 sm:p-5">
+        <div className="max-w-[350px] mx-auto flex flex-col items-center">
           {beat.nodes.map((node, idx) => {
-            const tone = nodeTone(node.status);
-            const isFocal =
-              (beat.edgeMode === "tracing" && idx === 2) ||
-              (beat.edgeMode === "repaired" && idx === 2) ||
-              (beat.edgeMode === "idle" && idx === 0);
+            const visual = previewVisual(node.status);
+            const isRootHero = node.status === "root";
 
             return (
               <React.Fragment key={`${domain}-${node.title}`}>
@@ -251,36 +323,33 @@ export function LiveTraceHeroWidget() {
                     beat.edgeMode === "repaired" && idx === 2 ? "tb-mastery-ripple" : ""
                   }`}
                   style={{
-                    backgroundColor: "var(--tb-surface)",
-                    borderWidth: isFocal ? 2 : 1,
-                    borderStyle: "solid",
-                    borderColor: isFocal ? tone.fg : "var(--tb-border-strong)",
-                    boxShadow: "var(--tb-shadow)",
+                    backgroundColor: visual.cardBg,
+                    borderWidth: visual.borderWidth,
+                    borderStyle: visual.borderStyle,
+                    borderColor: visual.borderColor,
+                    boxShadow: isRootHero ? "var(--tb-shadow-elevated)" : "var(--tb-shadow)",
+                    opacity: visual.calm ? 0.88 : 1,
                   }}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span
-                      className="px-1.5 py-0.5 rounded font-medium inline-flex items-center gap-1.5"
-                      style={{ backgroundColor: tone.bg, color: tone.fg }}
+                      className="px-2 py-0.5 rounded font-semibold inline-flex items-center gap-1.5"
+                      style={{
+                        backgroundColor: isRootHero ? "var(--tb-accent)" : visual.bg,
+                        color: isRootHero ? "var(--tb-accent-fg)" : visual.fg,
+                      }}
                     >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          node.status === "root" || node.status === "probing"
-                            ? "tb-pulse-dot"
-                            : ""
-                        }`}
-                        style={{ backgroundColor: tone.fg }}
-                      />
+                      <PreviewStatusIcon status={node.status} />
                       <span>{node.label}</span>
                     </span>
-                    <span className="tb-mono font-semibold" style={{ color: tone.fg }}>
+                    <span className="tb-mono font-semibold" style={{ color: visual.fg }}>
                       {node.pct}%
                     </span>
                   </div>
 
                   <div
                     className="mt-1.5 text-sm font-semibold leading-tight"
-                    style={{ color: "var(--tb-text)" }}
+                    style={{ color: visual.calm ? "var(--tb-text-sec)" : "var(--tb-text)" }}
                   >
                     {node.title}
                   </div>
@@ -293,7 +362,7 @@ export function LiveTraceHeroWidget() {
                       className="h-full origin-left transition-transform duration-500"
                       style={{
                         transform: `scaleX(${node.pct / 100})`,
-                        backgroundColor: tone.fg,
+                        backgroundColor: visual.fg,
                         transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
                       }}
                     />
@@ -301,13 +370,13 @@ export function LiveTraceHeroWidget() {
                 </div>
 
                 {idx < beat.nodes.length - 1 && (
-                  <div className="flex items-center justify-center gap-2 py-0.5">
-                    <svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true">
+                  <div className="flex items-center justify-center gap-2 py-1">
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
                       <line
                         x1="12"
                         y1="0"
                         x2="12"
-                        y2="22"
+                        y2="20"
                         stroke={edgeStroke}
                         strokeWidth={beat.edgeMode === "idle" ? 1.5 : 2.3}
                         className={beat.edgeMode === "tracing" ? "tb-edge-flow" : ""}
@@ -316,16 +385,22 @@ export function LiveTraceHeroWidget() {
                         points={
                           beat.edgeMode === "repaired"
                             ? "7,7 12,0 17,7"
-                            : "7,18 12,25 17,18"
+                            : "7,16 12,23 17,16"
                         }
                         fill={edgeStroke}
                       />
                     </svg>
                     <span
-                      className="tb-mono text-xs"
+                      className="px-2 py-0.5 rounded border text-xs font-medium"
                       style={{
+                        backgroundColor: "var(--tb-surface)",
+                        borderColor: "var(--tb-border)",
                         color:
-                          beat.edgeMode === "idle" ? "var(--tb-text-muted)" : edgeStroke,
+                          beat.edgeMode === "repaired"
+                            ? "var(--tb-mastered)"
+                            : beat.edgeMode === "tracing"
+                              ? "var(--tb-accent)"
+                              : "var(--tb-text-sec)",
                       }}
                     >
                       {beat.edgeMode === "repaired"
@@ -352,10 +427,13 @@ export function LiveTraceHeroWidget() {
       >
         <div
           key={`${domain}-${beatIdx}`}
-          className="tb-log-enter tb-mono leading-relaxed"
+          className="tb-log-enter leading-relaxed"
           style={{ color: "var(--tb-text-sec)" }}
         >
-          <span style={{ color: "var(--tb-accent)" }}>[STEP {beat.step}]</span> {beat.telemetry}
+          <span className="tb-mono font-semibold mr-1" style={{ color: "var(--tb-accent)" }}>
+            [STEP {beat.step}]
+          </span>
+          <span>{beat.telemetry}</span>
         </div>
 
         <div className="grid grid-cols-4 gap-1" role="tablist" aria-label="Trace preview beats">

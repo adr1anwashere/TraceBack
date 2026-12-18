@@ -93,11 +93,11 @@ export function InspectorDrawer({
         </div>
 
         <span
-          className="tb-mono px-2 py-0.5 rounded inline-flex items-center gap-1.5 font-medium"
+          className="px-2 py-0.5 rounded inline-flex items-center gap-1.5 font-medium"
           style={{ backgroundColor: modeBadge.bg, color: modeBadge.fg }}
         >
           <span
-            className={`w-1.5 h-1.5 rounded-full ${
+            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
               lastClassification?.mode === "live" ? "tb-pulse-dot" : ""
             }`}
             style={{ backgroundColor: modeBadge.fg }}
@@ -106,23 +106,30 @@ export function InspectorDrawer({
         </span>
       </div>
 
-      {/* Inspector Content Body */}
-      <div className="p-3.5 text-xs min-h-[128px] max-h-[180px] overflow-y-auto">
+      {/* Inspector Content Body — wrap cleanly, never clip node ID or badges */}
+      <div className="p-4 text-xs min-h-[140px] max-h-[240px] overflow-y-auto">
         {activeTab === "ontology" ? (
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <span className="font-semibold text-sm" style={{ color: "var(--tb-text)" }}>
                 {selectedNode.title}
               </span>
-              <span className="tb-mono" style={{ color: "var(--tb-text-muted)" }}>
-                node:{selectedNode.id} · P(mastery) = {prob.toFixed(2)}
-              </span>
+              <div
+                className="flex flex-wrap items-center gap-x-2 gap-y-0.5 tb-mono text-xs break-words max-w-full"
+                style={{ color: "var(--tb-text-muted)" }}
+              >
+                <span>node:{selectedNode.id}</span>
+                <span aria-hidden="true">·</span>
+                <span>P(mastery) = {prob.toFixed(2)}</span>
+              </div>
             </div>
+
             <p className="leading-relaxed" style={{ color: "var(--tb-text-sec)" }}>
               {selectedNode.formalDefinition}
             </p>
+
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="font-medium" style={{ color: "var(--tb-text-muted)" }}>
+              <span className="font-semibold" style={{ color: "var(--tb-text-sec)" }}>
                 Tracked Misconceptions:
               </span>
               {selectedNode.misconceptions.map((m, idx) => {
@@ -130,7 +137,7 @@ export function InspectorDrawer({
                 return (
                   <span
                     key={m.id}
-                    className="px-2 py-0.5 rounded border tb-mono"
+                    className="px-2 py-0.5 rounded border inline-flex items-center gap-1.5 max-w-full"
                     style={{
                       backgroundColor: isSuspected ? "var(--tb-root-bg)" : "var(--tb-subtle)",
                       borderColor: isSuspected ? "var(--tb-root)" : "var(--tb-border)",
@@ -138,7 +145,8 @@ export function InspectorDrawer({
                     }}
                     title={m.faultyMentalRule}
                   >
-                    M{idx + 1}: {m.title}
+                    <span className="tb-mono font-semibold shrink-0">M{idx + 1}</span>
+                    <span className="break-words">{m.title}</span>
                   </span>
                 );
               })}
@@ -162,7 +170,9 @@ export function InspectorDrawer({
                   <span className="shrink-0" style={{ color: "var(--tb-text-muted)" }}>
                     [{entry.timestamp}] [{entry.source}]
                   </span>
-                  <span style={{ color: toneColor }}>{entry.message}</span>
+                  <span className="break-words" style={{ color: toneColor }}>
+                    {entry.message}
+                  </span>
                 </div>
               );
             })}

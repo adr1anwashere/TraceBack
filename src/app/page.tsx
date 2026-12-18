@@ -11,7 +11,6 @@ import {
   Layers,
   Moon,
   Sun,
-  Zap,
 } from "lucide-react";
 import { TraceBackLogo } from "@/components/TraceBackLogo";
 import { LiveTraceHeroWidget } from "@/components/landing/LiveTraceHeroWidget";
@@ -61,7 +60,7 @@ export default function LandingPage() {
       className="min-h-screen flex flex-col transition-colors duration-200"
       style={{ backgroundColor: "var(--tb-canvas)", color: "var(--tb-text)" }}
     >
-      {/* Top Editorial Navigation */}
+      {/* Top Editorial Navigation (solid surface) */}
       <header
         className="sticky top-0 z-20 border-b px-4 sm:px-6 py-3"
         style={{
@@ -75,7 +74,7 @@ export default function LandingPage() {
             <div className="flex items-baseline gap-1.5">
               <span className="tb-display font-bold text-lg leading-none">TraceBack</span>
               <span
-                className="hidden sm:inline text-xs tb-mono"
+                className="hidden sm:inline text-xs"
                 style={{ color: "var(--tb-text-muted)" }}
               >
                 / ConstructEd 2026
@@ -143,16 +142,16 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        {/* HERO SECTION — Above-the-Fold Persuade Instrument */}
+        {/* HERO SECTION — Fading 32px Graph-Paper Grid Behind Hero Only */}
         <section
-          className="border-b px-4 sm:px-6 py-10 sm:py-14"
+          className="tb-hero-grid border-b px-4 sm:px-6 py-10 sm:py-14 overflow-hidden"
           style={{ borderColor: "var(--tb-border)" }}
         >
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left Copy & Working Launch Controls */}
-            <div className="lg:col-span-7 space-y-6 tb-stage-enter">
+          <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Copy & Single-Row Action Bar */}
+            <div className="lg:col-span-7 space-y-6 tb-stage-enter min-w-0">
               <h1
-                className="tb-display text-4xl sm:text-5xl font-bold leading-[1.08]"
+                className="tb-display text-4xl sm:text-5xl font-semibold leading-[1.08]"
                 style={{ color: "var(--tb-text)" }}
               >
                 Right answers hide broken mental models.
@@ -169,36 +168,35 @@ export default function LandingPage() {
                 root misconception and repair it visually.
               </p>
 
-              {/* Immediate Working Launch Bar */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              {/* Single solid primary CTA + matched pair of secondary trace buttons on the same row */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Link
                   href="/lab"
-                  className="px-5 py-3 rounded text-sm font-semibold inline-flex items-center gap-2 tb-btn-primary"
+                  className="px-4 py-2.5 rounded text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap tb-btn-primary"
                 >
                   <span>Open Diagnostic Lab</span>
                   <ArrowRight className="w-4 h-4 tb-arrow-nudge" aria-hidden="true" />
                 </Link>
 
-                <Link
-                  href="/lab?domain=biology&preset=preset-bio-saturation"
-                  className="px-4 py-3 rounded border text-sm font-semibold inline-flex items-center gap-2 tb-interactive-row"
-                >
-                  <Zap
-                    className="w-4 h-4 shrink-0"
-                    style={{ color: "var(--tb-accent)" }}
-                    aria-hidden="true"
-                  />
-                  <span>Try 45s Biology Trace</span>
-                  <ArrowRight className="w-3.5 h-3.5 tb-arrow-nudge" aria-hidden="true" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href="/lab?domain=biology&preset=preset-bio-saturation"
+                    className="px-3.5 py-2.5 rounded border text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap tb-interactive-row"
+                    style={{ backgroundColor: "var(--tb-surface)" }}
+                  >
+                    <span>Try Biology Trace</span>
+                    <ArrowRight className="w-3.5 h-3.5 tb-arrow-nudge" aria-hidden="true" />
+                  </Link>
 
-                <Link
-                  href="/lab?domain=cs&preset=preset-cs-stack-scope"
-                  className="px-4 py-3 rounded border text-sm font-medium inline-flex items-center gap-2 tb-interactive-row"
-                >
-                  <span>Try CS Recursion Trace</span>
-                  <ArrowRight className="w-3.5 h-3.5 tb-arrow-nudge" aria-hidden="true" />
-                </Link>
+                  <Link
+                    href="/lab?domain=cs&preset=preset-cs-stack-scope"
+                    className="px-3.5 py-2.5 rounded border text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap tb-interactive-row"
+                    style={{ backgroundColor: "var(--tb-surface)" }}
+                  >
+                    <span>Try CS Trace</span>
+                    <ArrowRight className="w-3.5 h-3.5 tb-arrow-nudge" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
 
               {/* Compact Ground-Truth Strip */}
@@ -213,7 +211,7 @@ export default function LandingPage() {
                   >
                     {overall.traceback.rootCauseAccuracyPct}%
                   </div>
-                  <div className="text-xs mt-0.5" style={{ color: "var(--tb-text-sec)" }}>
+                  <div className="text-xs mt-0.5 leading-snug" style={{ color: "var(--tb-text-sec)" }}>
                     Upstream root accuracy (vs {overall.baseline.rootCauseAccuracyPct}% baseline)
                   </div>
                 </div>
@@ -224,13 +222,13 @@ export default function LandingPage() {
                   >
                     {overall.traceback.meanProbesToDiagnosis}
                   </div>
-                  <div className="text-xs mt-0.5" style={{ color: "var(--tb-text-sec)" }}>
+                  <div className="text-xs mt-0.5 leading-snug" style={{ color: "var(--tb-text-sec)" }}>
                     Mean probes to isolate root cause
                   </div>
                 </div>
                 <div>
                   <div className="tb-mono text-xl sm:text-2xl font-bold">0</div>
-                  <div className="text-xs mt-0.5" style={{ color: "var(--tb-text-sec)" }}>
+                  <div className="text-xs mt-0.5 leading-snug" style={{ color: "var(--tb-text-sec)" }}>
                     Login walls — instant live prototype
                   </div>
                 </div>
@@ -238,13 +236,13 @@ export default function LandingPage() {
             </div>
 
             {/* Right Focal Animated Instrument */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 min-w-0">
               <LiveTraceHeroWidget />
             </div>
           </div>
         </section>
 
-        {/* SECTION 2 — 4-STAGE ARCHITECTURAL RAIL */}
+        {/* SECTION 2 — 4-STAGE ARCHITECTURAL RAIL (Clean solid surface, no grid) */}
         <section
           className="border-b px-4 sm:px-6 py-12"
           style={{
@@ -254,10 +252,10 @@ export default function LandingPage() {
         >
           <div className="max-w-6xl mx-auto space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="tb-display text-2xl font-bold">
+              <h2 className="tb-display text-2xl font-semibold">
                 Git bisect for conceptual understanding
               </h2>
-              <span className="tb-mono text-xs" style={{ color: "var(--tb-text-muted)" }}>
+              <span className="text-xs font-medium" style={{ color: "var(--tb-text-sec)" }}>
                 Deterministic DAG Engine + Constrained Gemini Classifier
               </span>
             </div>
@@ -294,12 +292,12 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* SECTION 3 — CURATED DOMAINS & EMPIRICAL BENCHMARK */}
+        {/* SECTION 3 — CURATED DOMAINS & EMPIRICAL BENCHMARK (Clean solid canvas, no grid) */}
         <section className="px-4 sm:px-6 py-12">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Domain Launchers */}
             <div className="lg:col-span-7 space-y-4">
-              <h2 className="tb-display text-2xl font-bold">
+              <h2 className="tb-display text-2xl font-semibold">
                 Two branching STEM ontologies, two bespoke visual labs
               </h2>
 
@@ -321,7 +319,7 @@ export default function LandingPage() {
                         <FlaskConical className="w-4 h-4" aria-hidden="true" />
                         <span>Biology · 6 Nodes · 11 Traps</span>
                       </div>
-                      <h3 className="tb-display text-lg font-bold">
+                      <h3 className="tb-display text-lg font-semibold">
                         Enzyme Kinetics &amp; Inhibition
                       </h3>
                       <p
@@ -360,7 +358,7 @@ export default function LandingPage() {
                         <Layers className="w-4 h-4" aria-hidden="true" />
                         <span>Computer Science · 6 Nodes · 11 Traps</span>
                       </div>
-                      <h3 className="tb-display text-lg font-bold">
+                      <h3 className="tb-display text-lg font-semibold">
                         Recursion &amp; Call Stacks
                       </h3>
                       <p
@@ -401,12 +399,12 @@ export default function LandingPage() {
                     <BarChart3 className="w-4 h-4" aria-hidden="true" />
                     <span>Reproducible Benchmark (N = {corpusSize})</span>
                   </span>
-                  <span className="tb-mono" style={{ color: "var(--tb-text-muted)" }}>
+                  <span className="tb-mono" style={{ color: "var(--tb-text-sec)" }}>
                     npm run eval
                   </span>
                 </div>
 
-                <h3 className="tb-display text-lg font-bold leading-snug">
+                <h3 className="tb-display text-lg font-semibold leading-snug">
                   Outperforms surface-only grading by +68.7 percentage points
                 </h3>
 
@@ -478,7 +476,7 @@ export default function LandingPage() {
         style={{
           backgroundColor: "var(--tb-surface)",
           borderColor: "var(--tb-border)",
-          color: "var(--tb-text-muted)",
+          color: "var(--tb-text-sec)",
         }}
       >
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
@@ -489,15 +487,16 @@ export default function LandingPage() {
             </span>
             <span>· Build beyond the right answer · ConstructEd 2026</span>
           </div>
-          <div className="flex items-center gap-4 tb-mono">
+          <div className="flex items-center gap-4">
             <span>Zero-login · Offline Fallback Ready</span>
             <a
               href="https://github.com/adr1anwashere/TraceBack"
               target="_blank"
               rel="noreferrer"
-              style={{ color: "var(--tb-text-sec)" }}
+              className="font-medium underline"
+              style={{ color: "var(--tb-text)" }}
             >
-              github.com/adr1anwashere/TraceBack
+              GitHub Repository
             </a>
           </div>
         </div>

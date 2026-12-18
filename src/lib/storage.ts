@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getOntology } from "@/data/ontologies";
-import { initDomainBeliefs } from "@/engine/beliefEngine";
+import { initDomainBeliefs, initPreviewBeliefs } from "@/engine/beliefEngine";
 import {
   DomainSessionStateSchema,
   type DomainId,
@@ -8,7 +8,7 @@ import {
   type TraceLogEntry,
 } from "@/engine/types";
 
-export const SESSION_STORAGE_KEY = "traceback_session_v1";
+export const SESSION_STORAGE_KEY = "traceback_session_v2";
 const SESSION_EVENT = "tb-session-change";
 
 const PersistedSessionsSchema = z.object({
@@ -39,8 +39,13 @@ export function createLogEntry(
   };
 }
 
-export function createInitialDomainSession(domainId: DomainId): DomainSessionState {
+export function createInitialDomainSession(
+  domainId: DomainId,
+  options?: { freshPriors?: boolean }
+): DomainSessionState {
   const ontology = getOntology(domainId);
+  const preview = options?.freshPriors ? null : initPreviewBeliefs(ontology);
+
   return {
     domainId,
     stage: "STRESS_TEST",
@@ -48,15 +53,17 @@ export function createInitialDomainSession(domainId: DomainId): DomainSessionSta
     activeNodeId: ontology.targetNodeId,
     rootCauseNodeId: null,
     rootMisconceptionId: null,
-    tracedPath: [ontology.targetNodeId],
-    beliefs: initDomainBeliefs(ontology),
+    tracedPath: preview ? preview.previewTracePath : [ontology.targetNodeId],
+    beliefs: preview ? preview.beliefs : initDomainBeliefs(ontology),
     lastClassification: null,
     labInteracted: false,
     transferPassed: false,
     traceLog: [
       createLogEntry(
         "ENG",
-        `Loaded ${ontology.id} ontology (${ontology.nodes.length} nodes, ${ontology.edges.length} prerequisite edges)`,
+        preview
+          ? `Pre-seeded ${ontology.id} diagnostic map (${ontology.nodes.length} nodes) — submit reasoning to run live bisection`
+          : `Loaded ${ontology.id} ontology (${ontology.nodes.length} nodes, ${ontology.edges.length} prerequisite edges)`,
         "neutral"
       ),
     ],
