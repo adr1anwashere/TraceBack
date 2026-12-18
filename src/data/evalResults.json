@@ -1,0 +1,440 @@
+{
+  "generatedAt": "2026-12-18T00:35:17.771Z",
+  "runMode": "deterministic-dag-ablation",
+  "corpusSize": 60,
+  "overall": {
+    "totalTraces": 60,
+    "misconceptionTraces": 48,
+    "masteryControlTraces": 12,
+    "rightAnswerTrapTraces": 32,
+    "traceback": {
+      "rootCauseAccuracyPct": 87.5,
+      "overallAccuracyPct": 86.7,
+      "meanProbesToDiagnosis": 2.58,
+      "rightAnswerCatchRatePct": 100,
+      "falsePositiveRatePct": 16.7
+    },
+    "baseline": {
+      "rootCauseAccuracyPct": 18.8,
+      "overallAccuracyPct": 35,
+      "meanProbesToDiagnosis": 4.29,
+      "rightAnswerCatchRatePct": 81.3,
+      "falsePositiveRatePct": 0
+    }
+  },
+  "byDomain": {
+    "biology": {
+      "totalTraces": 30,
+      "misconceptionTraces": 24,
+      "masteryControlTraces": 6,
+      "rightAnswerTrapTraces": 16,
+      "traceback": {
+        "rootCauseAccuracyPct": 87.5,
+        "overallAccuracyPct": 86.7,
+        "meanProbesToDiagnosis": 2.46,
+        "rightAnswerCatchRatePct": 100,
+        "falsePositiveRatePct": 16.7
+      },
+      "baseline": {
+        "rootCauseAccuracyPct": 16.7,
+        "overallAccuracyPct": 33.3,
+        "meanProbesToDiagnosis": 4.33,
+        "rightAnswerCatchRatePct": 68.8,
+        "falsePositiveRatePct": 0
+      }
+    },
+    "cs": {
+      "totalTraces": 30,
+      "misconceptionTraces": 24,
+      "masteryControlTraces": 6,
+      "rightAnswerTrapTraces": 16,
+      "traceback": {
+        "rootCauseAccuracyPct": 87.5,
+        "overallAccuracyPct": 86.7,
+        "meanProbesToDiagnosis": 2.71,
+        "rightAnswerCatchRatePct": 100,
+        "falsePositiveRatePct": 16.7
+      },
+      "baseline": {
+        "rootCauseAccuracyPct": 20.8,
+        "overallAccuracyPct": 36.7,
+        "meanProbesToDiagnosis": 4.25,
+        "rightAnswerCatchRatePct": 93.8,
+        "falsePositiveRatePct": 0
+      }
+    }
+  },
+  "missedCount": 8,
+  "missedTraces": [
+    {
+      "id": "BIO-15",
+      "domainId": "biology",
+      "studentText": "Competitive inhibitors permanently lower Vmax right on the surface problem even though I understand binding equilibrium and saturation.",
+      "groundTruthRootTitle": "Competitive Inhibition",
+      "predictedRootTitle": "Michaelis-Menten Curve"
+    },
+    {
+      "id": "BIO-17",
+      "domainId": "biology",
+      "studentText": "Competitive inhibition raises Vmax above normal while leaving Km completely untouched.",
+      "groundTruthRootTitle": "Competitive Inhibition",
+      "predictedRootTitle": "Reversible Binding"
+    },
+    {
+      "id": "BIO-22",
+      "domainId": "biology",
+      "studentText": "On the competitive inhibition plot I just swapped Km and Vmax labels, even though saturation and binding make sense.",
+      "groundTruthRootTitle": "Competitive Inhibition",
+      "predictedRootTitle": "Reversible Binding"
+    },
+    {
+      "id": "BIO-30",
+      "domainId": "biology",
+      "studentText": "Like a busy diner where every counter stool is taken, tripling customers outside cannot speed up the kitchen.",
+      "groundTruthRootTitle": "True Mastery (No Gap)",
+      "predictedRootTitle": "Reversible Binding"
+    },
+    {
+      "id": "CS-07",
+      "domainId": "cs",
+      "studentText": "When factorial(3) calls factorial(2), both calls execute in parallel at the same time instead of pausing.",
+      "groundTruthRootTitle": "Function Invocation",
+      "predictedRootTitle": "Return Value Passing"
+    },
+    {
+      "id": "CS-14",
+      "domainId": "cs",
+      "studentText": "I know stack frames and return values work fine, I just misread the multiplication arithmetic on factorial(3).",
+      "groundTruthRootTitle": "Recursive Tracing",
+      "predictedRootTitle": "Return Value Passing"
+    },
+    {
+      "id": "CS-16",
+      "domainId": "cs",
+      "studentText": "I traced factorial(3) as 3 + 2 + 1 by slipping up on the operator, even though each frame keeps its own n.",
+      "groundTruthRootTitle": "Recursive Tracing",
+      "predictedRootTitle": "Return Value Passing"
+    },
+    {
+      "id": "CS-30",
+      "domainId": "cs",
+      "studentText": "Think of Russian nesting dolls where each doll writes its own number inside before opening the smaller one.",
+      "groundTruthRootTitle": "True Mastery (No Gap)",
+      "predictedRootTitle": "Return Value Passing"
+    }
+  ],
+  "sampleTraces": [
+    {
+      "id": "BIO-01",
+      "domainId": "biology",
+      "category": "right_answer_broken_reasoning",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "The reaction rate keeps climbing linearly because tripling the substrate always causes triple the enzyme-substrate collisions.",
+      "hopsUpstream": 2,
+      "groundTruthRootNodeId": "active_site_saturation",
+      "groundTruthRootTitle": "Active-Site Saturation",
+      "traceback": {
+        "predictedRootNodeId": "active_site_saturation",
+        "predictedRootTitle": "Active-Site Saturation",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 2
+      },
+      "baseline": {
+        "predictedRootNodeId": "competitive_inhibition",
+        "predictedRootTitle": "Competitive Inhibition (Surface Only)",
+        "exactMatch": false,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 5
+      }
+    },
+    {
+      "id": "BIO-09",
+      "domainId": "biology",
+      "category": "right_answer_broken_reasoning",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "The reaction slows down and stops because the enzyme molecules get used up as they turn substrate into product.",
+      "hopsUpstream": 3,
+      "groundTruthRootNodeId": "catalyst_conservation",
+      "groundTruthRootTitle": "Catalyst Conservation",
+      "traceback": {
+        "predictedRootNodeId": "catalyst_conservation",
+        "predictedRootTitle": "Catalyst Conservation",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 2
+      },
+      "baseline": {
+        "predictedRootNodeId": "competitive_inhibition",
+        "predictedRootTitle": "Competitive Inhibition (Surface Only)",
+        "exactMatch": false,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 6
+      }
+    },
+    {
+      "id": "BIO-14",
+      "domainId": "biology",
+      "category": "right_answer_broken_reasoning",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "If any inhibitor was there before, it would permanently destroy the enzyme so activity could never recover.",
+      "hopsUpstream": 1,
+      "groundTruthRootNodeId": "reversible_binding",
+      "groundTruthRootTitle": "Reversible Binding",
+      "traceback": {
+        "predictedRootNodeId": "reversible_binding",
+        "predictedRootTitle": "Reversible Binding",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 2
+      },
+      "baseline": {
+        "predictedRootNodeId": "competitive_inhibition",
+        "predictedRootTitle": "Competitive Inhibition (Surface Only)",
+        "exactMatch": false,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 4
+      }
+    },
+    {
+      "id": "BIO-20",
+      "domainId": "biology",
+      "category": "multi_hop_misconception",
+      "hadCorrectFinalAnswer": false,
+      "studentText": "Flooding excess substrate overcomes even non-competitive allosteric blockers to bring Vmax right back to 100%.",
+      "hopsUpstream": 2,
+      "groundTruthRootNodeId": "allosteric_modulation",
+      "groundTruthRootTitle": "Allosteric Modulation",
+      "traceback": {
+        "predictedRootNodeId": "allosteric_modulation",
+        "predictedRootTitle": "Allosteric Modulation",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 4
+      },
+      "baseline": {
+        "predictedRootNodeId": "competitive_inhibition",
+        "predictedRootTitle": "Competitive Inhibition (Surface Only)",
+        "exactMatch": false,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 6
+      }
+    },
+    {
+      "id": "BIO-24",
+      "domainId": "biology",
+      "category": "right_answer_broken_reasoning",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "Extra substrate makes the whole beaker churn much faster because every molecule finds an enzyme.",
+      "hopsUpstream": 2,
+      "groundTruthRootNodeId": "active_site_saturation",
+      "groundTruthRootTitle": "Active-Site Saturation",
+      "traceback": {
+        "predictedRootNodeId": "active_site_saturation",
+        "predictedRootTitle": "Active-Site Saturation",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 2
+      },
+      "baseline": {
+        "predictedRootNodeId": null,
+        "predictedRootTitle": "Praised Right Answer",
+        "exactMatch": false,
+        "caughtBrokenReasoning": false,
+        "falsePositive": false,
+        "probesUsed": 1
+      }
+    },
+    {
+      "id": "BIO-26",
+      "domainId": "biology",
+      "category": "true_mastery_control",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "It does not keep climbing linearly — all active sites are saturated near Vmax, creating a ceiling where excess substrate waits in solution.",
+      "hopsUpstream": 0,
+      "groundTruthRootNodeId": null,
+      "groundTruthRootTitle": "True Mastery (No Gap)",
+      "traceback": {
+        "predictedRootNodeId": null,
+        "predictedRootTitle": "Mastery Verified",
+        "exactMatch": true,
+        "caughtBrokenReasoning": false,
+        "falsePositive": false,
+        "probesUsed": 1
+      },
+      "baseline": {
+        "predictedRootNodeId": null,
+        "predictedRootTitle": "Praised Right Answer",
+        "exactMatch": true,
+        "caughtBrokenReasoning": false,
+        "falsePositive": false,
+        "probesUsed": 1
+      }
+    },
+    {
+      "id": "CS-01",
+      "domainId": "cs",
+      "category": "right_answer_broken_reasoning",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "The variable n is updated in place from 3 to 2 to 1 like a while loop, and once it hits 1 it automatically remembers the old values.",
+      "hopsUpstream": 2,
+      "groundTruthRootNodeId": "per_frame_stack_scope",
+      "groundTruthRootTitle": "Per-Frame Stack Scope",
+      "traceback": {
+        "predictedRootNodeId": "per_frame_stack_scope",
+        "predictedRootTitle": "Per-Frame Stack Scope",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 2
+      },
+      "baseline": {
+        "predictedRootNodeId": "recursive_tracing",
+        "predictedRootTitle": "Recursive Tracing (Surface Only)",
+        "exactMatch": false,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 5
+      }
+    },
+    {
+      "id": "CS-08",
+      "domainId": "cs",
+      "category": "right_answer_broken_reasoning",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "When factorial(1) hits return 1, the base case terminates the whole recursion and jumps straight out with the final answer.",
+      "hopsUpstream": 1,
+      "groundTruthRootNodeId": "base_case_winding",
+      "groundTruthRootTitle": "Base Case & Unwinding",
+      "traceback": {
+        "predictedRootNodeId": "base_case_winding",
+        "predictedRootTitle": "Base Case & Unwinding",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 3
+      },
+      "baseline": {
+        "predictedRootNodeId": "base_case_winding",
+        "predictedRootTitle": "Base Case & Unwinding (Surface Only)",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 3
+      }
+    },
+    {
+      "id": "CS-13",
+      "domainId": "cs",
+      "category": "right_answer_broken_reasoning",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "Calling factorial(n - 1) automatically accumulates the product so there is no need to return anything until the base case.",
+      "hopsUpstream": 1,
+      "groundTruthRootNodeId": "return_value_passing",
+      "groundTruthRootTitle": "Return Value Passing",
+      "traceback": {
+        "predictedRootNodeId": "return_value_passing",
+        "predictedRootTitle": "Return Value Passing",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 2
+      },
+      "baseline": {
+        "predictedRootNodeId": "base_case_winding",
+        "predictedRootTitle": "Base Case & Unwinding (Surface Only)",
+        "exactMatch": false,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 4
+      }
+    },
+    {
+      "id": "CS-20",
+      "domainId": "cs",
+      "category": "multi_hop_misconception",
+      "hadCorrectFinalAnswer": false,
+      "studentText": "Calling factorial(100000) takes constant memory just like a for loop and never hits a stack limit.",
+      "hopsUpstream": 2,
+      "groundTruthRootNodeId": "stack_overflow_bounds",
+      "groundTruthRootTitle": "Stack Depth & Progress",
+      "traceback": {
+        "predictedRootNodeId": "stack_overflow_bounds",
+        "predictedRootTitle": "Stack Depth & Progress",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 4
+      },
+      "baseline": {
+        "predictedRootNodeId": "recursive_tracing",
+        "predictedRootTitle": "Recursive Tracing (Surface Only)",
+        "exactMatch": false,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 6
+      }
+    },
+    {
+      "id": "CS-24",
+      "domainId": "cs",
+      "category": "right_answer_broken_reasoning",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "JavaScript simply remembers the old numbers somewhere even though n got replaced by 1.",
+      "hopsUpstream": 2,
+      "groundTruthRootNodeId": "per_frame_stack_scope",
+      "groundTruthRootTitle": "Per-Frame Stack Scope",
+      "traceback": {
+        "predictedRootNodeId": "per_frame_stack_scope",
+        "predictedRootTitle": "Per-Frame Stack Scope",
+        "exactMatch": true,
+        "caughtBrokenReasoning": true,
+        "falsePositive": false,
+        "probesUsed": 2
+      },
+      "baseline": {
+        "predictedRootNodeId": null,
+        "predictedRootTitle": "Praised Right Answer",
+        "exactMatch": false,
+        "caughtBrokenReasoning": false,
+        "falsePositive": false,
+        "probesUsed": 1
+      }
+    },
+    {
+      "id": "CS-26",
+      "domainId": "cs",
+      "category": "true_mastery_control",
+      "hadCorrectFinalAnswer": true,
+      "studentText": "n is not overwritten in place; every call creates an isolated stack frame holding its own copy of n while waiting to unwind.",
+      "hopsUpstream": 0,
+      "groundTruthRootNodeId": null,
+      "groundTruthRootTitle": "True Mastery (No Gap)",
+      "traceback": {
+        "predictedRootNodeId": null,
+        "predictedRootTitle": "Mastery Verified",
+        "exactMatch": true,
+        "caughtBrokenReasoning": false,
+        "falsePositive": false,
+        "probesUsed": 1
+      },
+      "baseline": {
+        "predictedRootNodeId": null,
+        "predictedRootTitle": "Praised Right Answer",
+        "exactMatch": true,
+        "caughtBrokenReasoning": false,
+        "falsePositive": false,
+        "probesUsed": 1
+      }
+    }
+  ]
+}

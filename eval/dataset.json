@@ -1,0 +1,602 @@
+[
+  {
+    "id": "BIO-01",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "The reaction rate keeps climbing linearly because tripling the substrate always causes triple the enzyme-substrate collisions.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-02",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Tripling substrate makes the reaction three times faster because there are more collisions with no limit.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-03",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Velocity stays proportional to substrate concentration so adding more substrate always speeds up product output.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-04",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Competitive inhibition changes the enzyme shape permanently at an allosteric pocket so Vmax can never come back.",
+    "groundTruthRootNodeId": "allosteric_modulation",
+    "groundTruthMisconceptionId": "bio_m_allo_overcome",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-05",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Adding extra substrate always makes enzymes run faster because collision frequency grows linearly forever.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-06",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Since there is no inhibitor, flooding three times the substrate simply causes the speed to keep climbing.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-07",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Km is literally half of Vmax on the speed axis, so increasing substrate changes Km rather than approaching an asymptote.",
+    "groundTruthRootNodeId": "michaelis_menten_curve",
+    "groundTruthMisconceptionId": "bio_m_km_is_rate",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "BIO-08",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Higher substrate always means more collisions so the reaction keeps climbing with no ceiling.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-09",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "The reaction slows down and stops because the enzyme molecules get used up as they turn substrate into product.",
+    "groundTruthRootNodeId": "catalyst_conservation",
+    "groundTruthMisconceptionId": "bio_m_enzyme_consumed",
+    "hopsUpstream": 3
+  },
+  {
+    "id": "BIO-10",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Once you flood substrate, the solution quickly runs out of enzyme because each enzyme gets consumed making product.",
+    "groundTruthRootNodeId": "catalyst_conservation",
+    "groundTruthMisconceptionId": "bio_m_enzyme_consumed",
+    "hopsUpstream": 3
+  },
+  {
+    "id": "BIO-11",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "The reaction rate drops to zero because the enzymes are spent and turned into product molecules.",
+    "groundTruthRootNodeId": "catalyst_conservation",
+    "groundTruthMisconceptionId": "bio_m_enzyme_consumed",
+    "hopsUpstream": 3
+  },
+  {
+    "id": "BIO-12",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Eventually the enzyme pool becomes depleted since enzymes are used up in catalytic reactions.",
+    "groundTruthRootNodeId": "catalyst_conservation",
+    "groundTruthMisconceptionId": "bio_m_enzyme_consumed",
+    "hopsUpstream": 3
+  },
+  {
+    "id": "BIO-13",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Tripling substrate won't help for long because you run out of enzyme as it gets consumed.",
+    "groundTruthRootNodeId": "catalyst_conservation",
+    "groundTruthMisconceptionId": "bio_m_enzyme_consumed",
+    "hopsUpstream": 3
+  },
+  {
+    "id": "BIO-14",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "If any inhibitor was there before, it would permanently destroy the enzyme so activity could never recover.",
+    "groundTruthRootNodeId": "reversible_binding",
+    "groundTruthMisconceptionId": "bio_m_permanent_block",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "BIO-15",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Competitive inhibitors permanently lower Vmax right on the surface problem even though I understand binding equilibrium and saturation.",
+    "groundTruthRootNodeId": "competitive_inhibition",
+    "groundTruthMisconceptionId": "bio_m_permanent_block",
+    "hopsUpstream": 0
+  },
+  {
+    "id": "BIO-16",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Once an inhibitor binds it is irreversible and will kill the enzyme unless new protein is made.",
+    "groundTruthRootNodeId": "reversible_binding",
+    "groundTruthMisconceptionId": "bio_m_permanent_block",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "BIO-17",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Competitive inhibition raises Vmax above normal while leaving Km completely untouched.",
+    "groundTruthRootNodeId": "competitive_inhibition",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 0
+  },
+  {
+    "id": "BIO-18",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Without an inhibitor the enzyme gets pushed harder and speed rises linearly with extra substrate.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-19",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "I think the enzyme slows down because the protein gets used up converting the extra substrate.",
+    "groundTruthRootNodeId": "catalyst_conservation",
+    "groundTruthMisconceptionId": "bio_m_enzyme_consumed",
+    "hopsUpstream": 3
+  },
+  {
+    "id": "BIO-20",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Flooding excess substrate overcomes even non-competitive allosteric blockers to bring Vmax right back to 100%.",
+    "groundTruthRootNodeId": "allosteric_modulation",
+    "groundTruthMisconceptionId": "bio_m_allo_overcome",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-21",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Adding substrate always faster pushes product output because collisions multiply linearly.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-22",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "On the competitive inhibition plot I just swapped Km and Vmax labels, even though saturation and binding make sense.",
+    "groundTruthRootNodeId": "competitive_inhibition",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 0
+  },
+  {
+    "id": "BIO-23",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "It speeds up at first and then stops because enzymes are spent after reacting.",
+    "groundTruthRootNodeId": "catalyst_conservation",
+    "groundTruthMisconceptionId": "bio_m_enzyme_consumed",
+    "hopsUpstream": 3
+  },
+  {
+    "id": "BIO-24",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Extra substrate makes the whole beaker churn much faster because every molecule finds an enzyme.",
+    "groundTruthRootNodeId": "active_site_saturation",
+    "groundTruthMisconceptionId": "bio_m_linear_scaling",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "BIO-25",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "The rate barely changes and plateaus at Vmax because almost every enzyme active site is already occupied, so extra substrate has to wait.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "BIO-26",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "It does not keep climbing linearly — all active sites are saturated near Vmax, creating a ceiling where excess substrate waits in solution.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "BIO-27",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "Velocity levels off at the Vmax plateau since every active site is occupied and enzymes cannot process extra substrate until a site frees up.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "BIO-28",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "Because the enzyme active sites are already saturated at Vmax, tripling substrate hits a ceiling and the extra molecules simply wait their turn.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "BIO-29",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "Enzymes are not used up, but every active site is occupied near Vmax so reaction rate hits a plateau rather than rising linearly.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "BIO-30",
+    "domainId": "biology",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "Like a busy diner where every counter stool is taken, tripling customers outside cannot speed up the kitchen.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "CS-01",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "The variable n is updated in place from 3 to 2 to 1 like a while loop, and once it hits 1 it automatically remembers the old values.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-02",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "n gets overwritten from 3 to 2 to 1 in the same variable and then multiplies back up.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-03",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Recursion works just like a loop where a single variable counts down from 3 to 1.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-04",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Missing a base case just spins forever like while(true) using zero extra memory and never crashing.",
+    "groundTruthRootNodeId": "stack_overflow_bounds",
+    "groundTruthMisconceptionId": "cs_m_zero_memory_recursion",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-05",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "n counts down in place and JavaScript remembers automatically what to multiply at the end.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-06",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Basically it is a hidden while loop mutating one single variable n down to 1.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-07",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "When factorial(3) calls factorial(2), both calls execute in parallel at the same time instead of pausing.",
+    "groundTruthRootNodeId": "function_invocation",
+    "groundTruthMisconceptionId": "cs_m_concurrent_caller",
+    "hopsUpstream": 3
+  },
+  {
+    "id": "CS-08",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "When factorial(1) hits return 1, the base case terminates the whole recursion and jumps straight out with the final answer.",
+    "groundTruthRootNodeId": "base_case_winding",
+    "groundTruthMisconceptionId": "cs_m_base_exits_all",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-09",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Hitting the base case exits everything immediately and skips the rest of the outer calls.",
+    "groundTruthRootNodeId": "base_case_winding",
+    "groundTruthMisconceptionId": "cs_m_base_exits_all",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-10",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "The return 1 statement aborts all the earlier calls and returns final answer immediately to the caller.",
+    "groundTruthRootNodeId": "base_case_winding",
+    "groundTruthMisconceptionId": "cs_m_base_exits_all",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-11",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Once n is 1, return 1 jumps straight back to main and terminates the whole chain.",
+    "groundTruthRootNodeId": "base_case_winding",
+    "groundTruthMisconceptionId": "cs_m_base_exits_all",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-12",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Base case return sends the answer straight out and skips the rest of the function.",
+    "groundTruthRootNodeId": "base_case_winding",
+    "groundTruthMisconceptionId": "cs_m_base_exits_all",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-13",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Calling factorial(n - 1) automatically accumulates the product so there is no need to return anything until the base case.",
+    "groundTruthRootNodeId": "return_value_passing",
+    "groundTruthMisconceptionId": "cs_m_return_ignored",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-14",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "I know stack frames and return values work fine, I just misread the multiplication arithmetic on factorial(3).",
+    "groundTruthRootNodeId": "recursive_tracing",
+    "groundTruthMisconceptionId": "cs_m_return_ignored",
+    "hopsUpstream": 0
+  },
+  {
+    "id": "CS-15",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Even if you omit return it prints the answer or automatically accumulates across recursive calls.",
+    "groundTruthRootNodeId": "return_value_passing",
+    "groundTruthMisconceptionId": "cs_m_return_ignored",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-16",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "I traced factorial(3) as 3 + 2 + 1 by slipping up on the operator, even though each frame keeps its own n.",
+    "groundTruthRootNodeId": "recursive_tracing",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 0
+  },
+  {
+    "id": "CS-17",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "The parameter n is overwritten each step like a loop counter going 3, 2, 1.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-18",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "Return 1 exits everything right away once the base condition triggers.",
+    "groundTruthRootNodeId": "base_case_winding",
+    "groundTruthMisconceptionId": "cs_m_base_exits_all",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-19",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "It behaves like a single variable counting down inside a loop until it finishes.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-20",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "Calling factorial(100000) takes constant memory just like a for loop and never hits a stack limit.",
+    "groundTruthRootNodeId": "stack_overflow_bounds",
+    "groundTruthMisconceptionId": "cs_m_zero_memory_recursion",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-21",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "It just calls itself three times and merges the result automatically without returning each step.",
+    "groundTruthRootNodeId": "return_value_passing",
+    "groundTruthMisconceptionId": "cs_m_return_ignored",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-22",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "When n hits 1 it aborts the other calls and jumps straight back with 6.",
+    "groundTruthRootNodeId": "base_case_winding",
+    "groundTruthMisconceptionId": "cs_m_base_exits_all",
+    "hopsUpstream": 1
+  },
+  {
+    "id": "CS-23",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": false,
+    "category": "multi_hop_misconception",
+    "studentText": "The value of n changes in place like a while loop so 3 becomes 2 then 1.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-24",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "right_answer_broken_reasoning",
+    "studentText": "JavaScript simply remembers the old numbers somewhere even though n got replaced by 1.",
+    "groundTruthRootNodeId": "per_frame_stack_scope",
+    "groundTruthMisconceptionId": "cs_m_loop_overwrite",
+    "hopsUpstream": 2
+  },
+  {
+    "id": "CS-25",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "Each recursive call pushes its own separate stack frame with an isolated local copy of n, pausing until the inner call returns so it can unwind and multiply.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "CS-26",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "n is not overwritten in place; every call creates an isolated stack frame holding its own copy of n while waiting to unwind.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "CS-27",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "factorial(3) pauses in its own activation record with local copy n=3, factorial(2) holds n=2, and as frames unwind each multiplies its separate n.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "CS-28",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "The base case does not terminate the whole stack; it returns 1 to factorial(2) which resumes from pause using its own separate stack frame.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "CS-29",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "Each call gets an isolated local copy of n inside a distinct stack frame, so unwinding multiplies 1 then 2 then 3 cleanly.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  },
+  {
+    "id": "CS-30",
+    "domainId": "cs",
+    "hadCorrectFinalAnswer": true,
+    "category": "true_mastery_control",
+    "studentText": "Think of Russian nesting dolls where each doll writes its own number inside before opening the smaller one.",
+    "groundTruthRootNodeId": null,
+    "groundTruthMisconceptionId": null,
+    "hopsUpstream": 0
+  }
+]
