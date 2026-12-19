@@ -50,9 +50,24 @@ function sanitizeEnvValue(raw: string | undefined): string {
   if (!raw) return "";
   return raw
     .trim()
-    .replace(/^['"]+|['"]+$/g, "")
+    .replace(/^['"`]+|['"`]+$/g, "")
     .replace(/[\r\n]+/g, "")
     .trim();
+}
+
+function resolveGeminiModel(explicitModel?: string): string {
+  const candidate = (
+    explicitModel?.trim() ||
+    sanitizeEnvValue(process.env.GEMINI_MODEL)
+      .replace(/^GEMINI_MODEL=/i, "")
+      .replace(/^models\//i, "")
+      .trim()
+  );
+  // Only accept clean Gemini model identifiers (no spaces, slashes, or punctuation)
+  if (/^gemini-[a-z0-9._-]+$/i.test(candidate)) {
+    return candidate;
+  }
+  return DEFAULT_GEMINI_MODEL;
 }
 
 export async function classifyWithGemini(
@@ -66,8 +81,7 @@ export async function classifyWithGemini(
     throw new Error("GEMINI_API_KEY is not configured");
   }
 
-  const envModel = sanitizeEnvValue(process.env.GEMINI_MODEL).replace(/^GEMINI_MODEL=/i, "").trim();
-  const model = (options?.model?.trim() || envModel || DEFAULT_GEMINI_MODEL);
+  const model = resolveGeminiModel(options?.model);
   const timeoutMs = options?.timeoutMs ?? GEMINI_TIMEOUT_MS;
 
   const ai = new GoogleGenAI({ apiKey });
