@@ -46,17 +46,28 @@ function buildSystemInstruction(node: ConceptNode): string {
  * Zod validation, and ontology membership verification. Throws on any failure so callers
  * can cleanly degrade to the deterministic fallback classifier.
  */
+function sanitizeEnvValue(raw: string | undefined): string {
+  if (!raw) return "";
+  return raw
+    .trim()
+    .replace(/^['"]+|['"]+$/g, "")
+    .replace(/[\r\n]+/g, "")
+    .trim();
+}
+
 export async function classifyWithGemini(
   node: ConceptNode,
   studentText: string,
   options?: { apiKey?: string; model?: string; timeoutMs?: number }
 ): Promise<LiveClassificationOutcome> {
-  const apiKey = options?.apiKey ?? process.env.GEMINI_API_KEY?.trim();
+  const rawKey = options?.apiKey ?? process.env.GEMINI_API_KEY;
+  const apiKey = sanitizeEnvValue(rawKey).replace(/^GEMINI_API_KEY=/i, "").trim();
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured");
   }
 
-  const model = options?.model ?? process.env.GEMINI_MODEL?.trim() ?? DEFAULT_GEMINI_MODEL;
+  const envModel = sanitizeEnvValue(process.env.GEMINI_MODEL).replace(/^GEMINI_MODEL=/i, "").trim();
+  const model = (options?.model?.trim() || envModel || DEFAULT_GEMINI_MODEL);
   const timeoutMs = options?.timeoutMs ?? GEMINI_TIMEOUT_MS;
 
   const ai = new GoogleGenAI({ apiKey });

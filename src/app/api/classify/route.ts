@@ -13,6 +13,19 @@ const FALLBACK_MODEL_NAME = "deterministic-fallback-v1";
 
 export const maxDuration = 20;
 
+function sanitizeErrorDetail(raw: string): string {
+  let clean = raw;
+  const configuredKey = process.env.GEMINI_API_KEY?.trim();
+  if (configuredKey) {
+    clean = clean.split(configuredKey).join("[REDACTED]");
+  }
+  return clean
+    .replace(/\b(AQ\.[A-Za-z0-9._-]+|AIza[A-Za-z0-9_-]+)\b/g, "[REDACTED]")
+    .replace(/[^\x20-\x7E]+/g, " ")
+    .trim()
+    .slice(0, 140);
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
   const startedAt = Date.now();
 
@@ -62,6 +75,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     : !rateDecision.allowed
       ? "rate_limited"
       : "none";
+  let fallbackDetail = "";
 
   if (hasApiKey && rateDecision.allowed) {
     try {
@@ -75,12 +89,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json(ClassifyResponseSchema.parse(payload), { status: 200 });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "unknown_error";
+      fallbackDetail = sanitizeErrorDetail(msg);
       fallbackReason = msg.toLowerCase().includes("abort")
         ? "timeout"
         : msg.toLowerCase().includes("zod") || msg.toLowerCase().includes("hallucinated")
           ? "schema_mismatch"
           : "api_error";
-      console.warn(`[/api/classify] Falling back (${fallbackReason}): ${msg.slice(0, 180)}`);
+      console.warn(`[/api/classify] Falling back (${fallbackReason}): ${fallbackDetail}`);
     }
   }
 
@@ -92,8 +107,15 @@ export async function POST(request: Request): Promise<NextResponse> {
     result: fallbackResult,
   };
 
+  const headers: Record<string, string> = {
+    "X-TraceBack-Fallback-Reason": fallbackReason,
+  };
+  if (fallbackDetail) {
+    headers["X-TraceBack-Fallback-Detail"] = fallbackDetail;
+  }
+
   return NextResponse.json(ClassifyResponseSchema.parse(fallbackPayload), {
     status: 200,
-    headers: { "X-TraceBack-Fallback-Reason": fallbackReason },
+    headers,
   });
 }
