@@ -39,10 +39,10 @@ TraceBack replaces open-ended AI tutoring chatbots with a structured 4-stage dia
 
 ## 3. How We Built It *(25% — Quality of Solution or Prototype)*
 
-- **Stack:** Next.js 16 (App Router, React 19, strict TypeScript), Tailwind CSS, `@xyflow/react` (interactive Knowledge Graph), Zod (strict runtime schemas), `@google/genai` (server-side `gemini-3.5-flash-lite`), Vitest (`26` automated tests), deployed on Vercel.
+- **Stack:** Next.js 16 (App Router, React 19, strict TypeScript), Tailwind CSS, `@xyflow/react` (interactive Knowledge Graph), Zod (strict runtime schemas), `@google/genai` (server-side `gemini-3.5-flash-lite`), Vitest (`27` automated tests), deployed on Vercel.
 - **Strict Deterministic Core vs. Constrained AI Separation:**
   - `src/engine/` is 100% pure TypeScript with zero React or LLM dependencies (`dagUtils.ts`, `beliefEngine.ts`, `probeSelector.ts`, `fallbackClassifier.ts`).
-  - `POST /api/classify` enforces strict Zod input/output schemas, an ontology membership guard (rejecting hallucinated misconception IDs), a `6000ms` timeout, sliding-window IP rate limiting, and seamless offline fallback so the live prototype **never breaks for learners or judges**.
+  - `POST /api/classify` enforces strict Zod input/output schemas, an ontology membership guard (rejecting hallucinated misconception IDs), a `12s` serverless timeout (`maxDuration = 20`), env sanitization, sliding-window IP rate limiting, and seamless offline fallback so the live prototype **never breaks for learners or judges**.
 - **Design System & Accessibility:** Built with an academic **MIT Cardinal & Architectural Limestone** Light/Dark design system, a custom collegiate `T.` monogram, zero-login `localStorage` session persistence, mobile split-view toggling, and zero detected UI/accessibility anti-patterns (`impeccable detect`).
 
 ---

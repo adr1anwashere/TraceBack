@@ -38,3 +38,8 @@ next-env.d.ts
 /.impeccable/
 /.kiro/
 /.opencode/
+
+# Local Demo Video Production Assets
+/demo video/
+/demo-video-studio/
+/demo-recording-script.html

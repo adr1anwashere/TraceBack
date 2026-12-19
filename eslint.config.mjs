@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     ".hermes/**",
     ".kiro/**",
     ".opencode/**",
+    "demo video/**",
+    "demo-video-studio/**",
   ]),
 ]);
 

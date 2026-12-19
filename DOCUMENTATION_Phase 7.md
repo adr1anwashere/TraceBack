@@ -40,7 +40,7 @@ Execute a final Impeccable polish & engineering hardening pass, eliminate remain
 | --- | --- | --- |
 | TypeScript | `npm run typecheck` | **PASS** (0 errors) |
 | ESLint | `npm run lint` | **PASS** (0 errors, 0 warnings) |
-| Unit Tests | `npm test` | **PASS** (26/26 tests across 4 suites, 0 Vite warnings) |
+| Unit Tests | `npm test` | **PASS** (27/27 tests across 4 suites, 0 Vite warnings) |
 | Benchmark CLI | `npm run eval` | **PASS** (60 traces → `87.5%` vs `18.8%` baseline, `2.58` mean probes) |
 | Production Build | `npm run build` | **PASS** (Next.js 16.5.3 Turbopack clean static + dynamic build) |
 | Impeccable Detector | `.agent/skills/impeccable/scripts/impeccable detect --json src/` | **PASS** (`[]` — 0 UI/a11y anti-patterns) |
@@ -48,9 +48,8 @@ Execute a final Impeccable polish & engineering hardening pass, eliminate remain
 ---
 
 ## 5. Deployment & Launch Status (Deadline: Dec 29, 2026 @ 12:45 PM GMT+7)
-1. **Live Gemini Configured & Verified:** Added `GEMINI_API_KEY` to gitignored `.env.local` and updated default model to `gemini-3.5-flash-lite` (after live smoke testing flagged `gemini-2.5-flash` as deprecated for new keys). Verified live JSON classification on the `BIO-30` diner analogy (`968ms`, `isMasteredReasoning: true`, `confidence: 0.95`).
+1. **Live Gemini Configured & Verified:** Added `GEMINI_API_KEY` to gitignored `.env.local` and Vercel Production, updated default model to `gemini-3.5-flash-lite`, hardened serverless execution (`12s` timeout, `maxDuration = 20`, env sanitization, and key-redacted fallback diagnostic headers), and verified live classification in production (`Live · gemini-3.5-flash-lite`, `~800ms`).
 2. **GitHub & Vercel Deployed:**
    - Public GitHub Repository: https://github.com/adr1anwashere/TraceBack
    - Live Production Prototype: https://trace-back-blond.vercel.app
-3. **Record 2:45 Demo Video:** Follow the shot-by-shot table in [DEVPOST_SUBMISSION.md](./DEVPOST_SUBMISSION.md) using the live Vercel URL.
-4. **Submit on Devpost:** Paste the write-up from [DEVPOST_SUBMISSION.md](./DEVPOST_SUBMISSION.md), attach the GitHub URL, Vercel URL, and demo video link before **December 29, 2026 @ 12:45 PM GMT+7**.
+3. **Demo Video Produced & Devpost Submitted:** Produced the `1080p60` HyperFrames demo video ([VIDEO_EDITING_PLAN.md](./VIDEO_EDITING_PLAN.md)) with denoised A-roll, synced captions, and custom ambient sound design, uploaded to YouTube, and submitted on Devpost ahead of the **December 29, 2026 @ 12:45 PM GMT+7** deadline.
